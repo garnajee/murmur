@@ -1,0 +1,25 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+build/
+coverage/
+
+# Android / IDE
+android/.gradle/
+android/local.properties
+android/key.properties
+*.iml
+.idea/
+.vscode/
+
+# Local models are deliberately never committed
+models/whisper/*
+models/gemma/*
+models/custom/*
+!models/**/.gitkeep
+
+# OS
+.DS_Store

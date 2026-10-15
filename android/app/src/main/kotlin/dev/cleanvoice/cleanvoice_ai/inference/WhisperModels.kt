@@ -1,0 +1,43 @@
+package dev.cleanvoice.cleanvoice_ai.inference
+
+import java.io.File
+
+object WhisperModels {
+    const val FAST_FILE = "ggml-small.bin"
+    const val FAST_BYTES = 487601967L
+    const val FAST_SHA256 = "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b"
+    const val ACCURATE_FILE = "ggml-large-v3-turbo.bin"
+    const val ACCURATE_BYTES = 1624555275L
+    const val ACCURATE_SHA256 = "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69"
+
+    fun select(root: File, preference: String): File {
+        val fast = File(root, "whisper/$FAST_FILE")
+        val accurate = File(root, "whisper/$ACCURATE_FILE")
+        val fastReady = verified(fast, FAST_BYTES, FAST_SHA256)
+        val accurateReady = verified(accurate, ACCURATE_BYTES, ACCURATE_SHA256)
+        return when (preference) {
+            "Auto" -> when {
+                fastReady -> fast
+                accurateReady -> accurate
+                else -> error("Téléchargez ou vérifiez un modèle Whisper dans Models.")
+            }
+            "Fast" -> {
+                check(fastReady) { "Téléchargez ou vérifiez Whisper Small (488 Mo) pour le mode rapide." }
+                fast
+            }
+            "Accurate" -> {
+                check(accurateReady) { "Téléchargez ou vérifiez Whisper Turbo pour le mode précis." }
+                accurate
+            }
+            else -> error("Unknown speech model preference: $preference")
+        }
+    }
+
+    // The downloader hashes the complete file before writing its sidecar.
+    // Do not re-hash gigabytes on the interactive recording path.
+    private fun verified(file: File, expectedBytes: Long, digest: String): Boolean {
+        if (!file.isFile || file.length() != expectedBytes) return false
+        return runCatching { File("${file.path}.sha256").readText().trim().lowercase() == digest }
+            .getOrDefault(false)
+    }
+}

@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">CleanVoice AI</string>
+    <string name="accessibility_service_description">Detects editable text fields and inserts your locally transcribed, filler-free speech. No screen content leaves this device.</string>
+    <string name="dictation_channel_name">Voice dictation</string>
+    <string name="dictation_notification_title">CleanVoice is listening</string>
+    <string name="dictation_notification_text">Tap the floating bubble to finish</string>
+</resources>

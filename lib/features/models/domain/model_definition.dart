@@ -1,0 +1,127 @@
+import 'package:flutter/foundation.dart';
+
+enum ModelKind { whisper, gemma, custom }
+
+enum ModelInstallState { missing, downloading, installed, invalid, error }
+
+@immutable
+class ModelDefinition {
+  const ModelDefinition({
+    required this.id,
+    required this.name,
+    required this.subtitle,
+    required this.kind,
+    required this.fileName,
+    required this.downloadUri,
+    required this.expectedBytes,
+    required this.sha256,
+    required this.ramRecommendation,
+  });
+
+  final String id;
+  final String name;
+  final String subtitle;
+  final ModelKind kind;
+  final String fileName;
+  final Uri downloadUri;
+  final int expectedBytes;
+  final String sha256;
+  final String ramRecommendation;
+
+  String get directoryName => kind.name;
+}
+
+abstract final class ModelCatalog {
+  static final whisperSmall = ModelDefinition(
+    id: 'whisper-small',
+    name: 'Whisper Small · Fast',
+    subtitle: 'Fast local dictation · less accurate for difficult speech',
+    kind: ModelKind.whisper,
+    fileName: 'ggml-small.bin',
+    downloadUri: Uri.parse(
+      'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/'
+      'ggml-small.bin?download=true',
+    ),
+    expectedBytes: 487601967,
+    sha256: '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b',
+    ramRecommendation: 'Recommended for quick dictation',
+  );
+
+  static final whisperLargeV3Turbo = ModelDefinition(
+    id: 'whisper-large-v3-turbo',
+    name: 'Whisper Large V3 Turbo',
+    subtitle: 'High-accuracy multilingual speech recognition',
+    kind: ModelKind.whisper,
+    fileName: 'ggml-large-v3-turbo.bin',
+    downloadUri: Uri.parse(
+      'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/'
+      'ggml-large-v3-turbo.bin?download=true',
+    ),
+    expectedBytes: 1624555275,
+    sha256: '1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69',
+    ramRecommendation: '4 GB RAM minimum',
+  );
+
+  static final gemmaE4B = ModelDefinition(
+    id: 'gemma-4-e4b-it',
+    name: 'Gemma 4 E4B IT',
+    subtitle: 'Strict on-device disfluency removal with LiteRT-LM',
+    kind: ModelKind.gemma,
+    fileName: 'gemma-4-E4B-it.litertlm',
+    downloadUri: Uri.parse(
+      'https://huggingface.co/litert-community/'
+      'gemma-4-E4B-it-litert-lm/resolve/main/'
+      'gemma-4-E4B-it.litertlm?download=true',
+    ),
+    expectedBytes: 3659530240,
+    sha256: '0b2a8980ce155fd97673d8e820b4d29d9c7d99b8fa6806f425d969b145bd52e0',
+    ramRecommendation: '8 GB RAM recommended',
+  );
+
+  static List<ModelDefinition> get builtInModels => [
+        whisperSmall,
+        whisperLargeV3Turbo,
+        gemmaE4B,
+      ];
+}
+
+@immutable
+class InstalledModel {
+  const InstalledModel({
+    required this.id,
+    required this.name,
+    required this.path,
+    required this.kind,
+    required this.bytes,
+    required this.state,
+    this.sha256,
+    this.error,
+  });
+
+  final String id;
+  final String name;
+  final String path;
+  final ModelKind kind;
+  final int bytes;
+  final ModelInstallState state;
+  final String? sha256;
+  final String? error;
+
+  bool get isReady => state == ModelInstallState.installed;
+}
+
+@immutable
+class ModelDownloadProgress {
+  const ModelDownloadProgress({
+    required this.modelId,
+    required this.receivedBytes,
+    required this.totalBytes,
+  });
+
+  final String modelId;
+  final int receivedBytes;
+  final int totalBytes;
+
+  double get fraction =>
+      totalBytes <= 0 ? 0 : (receivedBytes / totalBytes).clamp(0.0, 1.0);
+}
