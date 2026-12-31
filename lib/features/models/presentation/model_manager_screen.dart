@@ -84,7 +84,7 @@ class ModelManagerScreen extends ConsumerWidget {
           const SectionTitle(
             title: 'Local models',
             caption:
-                'Small for speed, Turbo for accuracy. Gemma is optional in Auto cleaning.',
+                'TinyASR pour le français compact, Small et Turbo multilingues. Gemma facultatif.',
           ),
           const SizedBox(height: 12),
           if (state.loading && state.requiredModels.isEmpty)
@@ -116,7 +116,8 @@ class ModelManagerScreen extends ConsumerWidget {
           const SizedBox(height: 28),
           SectionTitle(
             title: 'Custom models',
-            caption: 'GGML, GGUF, LiteRT-LM, and .task files',
+            caption:
+                'TinyASR : fr-de.tzf.gz et silero_vad.onnx.gz. Les autres imports ne deviennent pas des moteurs ASR.',
             action: TextButton.icon(
               onPressed: state.actionInProgress ? null : controller.importModel,
               icon: const Icon(Icons.add_rounded, size: 18),

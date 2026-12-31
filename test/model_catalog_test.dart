@@ -6,7 +6,7 @@ void main() {
     for (final model in ModelCatalog.builtInModels) {
       expect(model.sha256, hasLength(64));
       expect(RegExp(r'^[a-f0-9]{64}$').hasMatch(model.sha256), isTrue);
-      expect(model.expectedBytes, greaterThan(100000000));
+      expect(model.expectedBytes, greaterThan(1000000));
       expect(model.downloadUri.scheme, 'https');
     }
   });

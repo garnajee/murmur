@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-enum ModelKind { whisper, gemma, custom }
+enum ModelKind { whisper, gemma, custom, tinyasr }
 
 enum ModelInstallState { missing, downloading, installed, invalid, error }
 
@@ -32,6 +32,32 @@ class ModelDefinition {
 }
 
 abstract final class ModelCatalog {
+  static final tinyAsrFrench = ModelDefinition(
+    id: 'tinyasr-fr-de',
+    name: 'TinyASR Français / Deutsch',
+    subtitle: 'Reconnaissance locale compacte · langue French ou German',
+    kind: ModelKind.tinyasr,
+    fileName: 'fr-de.tzf.gz',
+    downloadUri: Uri.parse(
+      'https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/fr-de.tzf.gz',
+    ),
+    expectedBytes: 32274593,
+    sha256: 'bad824503ae2250abab9004e36e863746e540209e01200a2294314e185a6b226',
+    ramRecommendation: 'Modèle officiel INT4 · environ 100 Mo de RAM moteur',
+  );
+  static final tinyAsrVad = ModelDefinition(
+    id: 'tinyasr-vad',
+    name: 'TinyASR · détection vocale Silero',
+    subtitle: 'Complément nécessaire à TinyASR',
+    kind: ModelKind.tinyasr,
+    fileName: 'silero_vad.onnx.gz',
+    downloadUri: Uri.parse(
+      'https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/silero_vad.onnx.gz',
+    ),
+    expectedBytes: 1936861,
+    sha256: '4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13',
+    ramRecommendation: '2 Mo à télécharger',
+  );
   static final whisperSmall = ModelDefinition(
     id: 'whisper-small',
     name: 'Whisper Small · Fast',
@@ -79,6 +105,8 @@ abstract final class ModelCatalog {
   );
 
   static List<ModelDefinition> get builtInModels => [
+        tinyAsrFrench,
+        tinyAsrVad,
         whisperSmall,
         whisperLargeV3Turbo,
         gemmaE4B,

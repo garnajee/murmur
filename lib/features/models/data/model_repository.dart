@@ -168,43 +168,57 @@ class ModelRepository {
     if (!await source.exists()) {
       throw const FileSystemException('The selected model no longer exists.');
     }
-    if (!_isCompatibleExtension(source.path)) {
-      throw const FormatException(
-        'Supported model types: GGML/GGUF .bin, .ggml, .gguf, .task, and .litertlm.',
-      );
-    }
-
-    final root = await ensureModelRoot();
-    final destination = File(
-      path.join(root.path, 'custom', path.basename(source.path)),
+    return importModelStream(
+      fileName: path.basename(source.path),
+      bytes: source.openRead(),
     );
-    if (path.equals(source.path, destination.path)) {
-      return _customStatus(destination);
-    }
-    await source.copy(destination.path);
-
-    final hash = await _sha256(destination);
-    await File('${destination.path}.sha256').writeAsString(hash);
-    return _customStatus(destination);
   }
 
   Future<InstalledModel> importModelStream({
     required String fileName,
     required Stream<List<int>> bytes,
   }) async {
-    if (!_isCompatibleExtension(fileName)) {
+    final tinyDefinition = switch (path.basename(fileName).toLowerCase()) {
+      'fr-de.tzf.gz' => ModelCatalog.tinyAsrFrench,
+      'silero_vad.onnx.gz' => ModelCatalog.tinyAsrVad,
+      _ => null,
+    };
+    if (fileName.toLowerCase().contains('tinyasr') &&
+        fileName.endsWith('.gguf')) {
+      throw const FormatException(
+        'Ce GGUF nécessite audio.cpp. Importez le modèle officiel fr-de.tzf.gz, puis sélectionnez TinyASR Français.',
+      );
+    }
+    if (tinyDefinition == null && !_isCompatibleExtension(fileName)) {
       throw const FormatException(
         'Supported model types: GGML/GGUF .bin, .ggml, .gguf, .task, and .litertlm.',
       );
     }
 
     final root = await ensureModelRoot();
-    final safeName = path.basename(fileName);
-    final destination = File(path.join(root.path, 'custom', safeName));
+    final safeName = tinyDefinition?.fileName ?? path.basename(fileName);
+    final destination = File(
+      path.join(
+        root.path,
+        tinyDefinition?.directoryName ?? 'custom',
+        safeName,
+      ),
+    );
     final partial = File('${destination.path}.part');
     await partial.parent.create(recursive: true);
     try {
-      await bytes.pipe(partial.openWrite());
+      // FilePicker may expose Stream<Uint8List>. pipe() performs a runtime
+      // consumer cast against that narrower type; IOSink consumes List<int>.
+      final sink = partial.openWrite();
+      try {
+        await for (final chunk in bytes) {
+          sink.add(chunk);
+          await sink.flush();
+        }
+      } finally {
+        await sink.close();
+      }
+      if (tinyDefinition != null) await _verifyFile(partial, tinyDefinition);
     } catch (_) {
       if (await partial.exists()) {
         await partial.delete();
@@ -224,7 +238,9 @@ class ModelRepository {
     }
     await partial.rename(destination.path);
     await File('${destination.path}.sha256').writeAsString(hash);
-    return _customStatus(destination);
+    return tinyDefinition == null
+        ? _customStatus(destination)
+        : status(tinyDefinition);
   }
 
   Future<void> delete(InstalledModel model) async {
@@ -239,6 +255,10 @@ class ModelRepository {
     final partial = File('${model.path}.part');
     if (await partial.exists()) {
       await partial.delete();
+    }
+    if (model.kind == ModelKind.tinyasr && model.path.endsWith('.gz')) {
+      final expanded = File(model.path.substring(0, model.path.length - 3));
+      if (await expanded.exists()) await expanded.delete();
     }
   }
 

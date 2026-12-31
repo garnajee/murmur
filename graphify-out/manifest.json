@@ -2490,10 +2490,10 @@
     "semantic_hash": "374962b53b435a6143a558d46b1ee805"
   },
   "android/app/src/main/kotlin/dev/cleanvoice/cleanvoice_ai/inference/WhisperModels.kt": {
-    "mtime": 1792083433.7508466,
-    "seen": 1792099961.132193,
-    "ast_hash": "c56de182852ca3181598fb483a02f917",
-    "semantic_hash": "c56de182852ca3181598fb483a02f917"
+    "mtime": 1798722639.4311988,
+    "seen": 1798722901.655489,
+    "ast_hash": "9f21a22ef73cb5d91e2e0f8d1b6c097b",
+    "semantic_hash": ""
   },
   "android/app/src/main/kotlin/dev/cleanvoice/cleanvoice_ai/overlay/BubbleOverlayManager.kt": {
     "mtime": 1791995858.1245477,
@@ -2526,10 +2526,10 @@
     "semantic_hash": "626827a6e0407470fe656d6bb7ed78d0"
   },
   "android/app/src/main/kotlin/dev/cleanvoice/cleanvoice_ai/platform/NativeRuntime.kt": {
-    "mtime": 1792080491.8027081,
-    "seen": 1792099961.1321962,
-    "ast_hash": "a873b7284740f549228973e8e24cc0de",
-    "semantic_hash": "a873b7284740f549228973e8e24cc0de"
+    "mtime": 1798722486.4479113,
+    "seen": 1798722901.655678,
+    "ast_hash": "51dcb2a43a479c7c5a53008e9898d2be",
+    "semantic_hash": ""
   },
   "android/app/src/main/kotlin/dev/cleanvoice/cleanvoice_ai/platform/TranscriptDelivery.kt": {
     "mtime": 1791995796.8496923,
@@ -2658,34 +2658,34 @@
     "semantic_hash": "8a7ed4097d6753ee86e4b06c46c708b2"
   },
   "lib/features/models/application/model_manager_controller.dart": {
-    "mtime": 1791997018.0389457,
-    "seen": 1792099961.132205,
-    "ast_hash": "59d9b69b0b1d1ee394e30b116b650f8c",
-    "semantic_hash": "59d9b69b0b1d1ee394e30b116b650f8c"
+    "mtime": 1798722425.3062792,
+    "seen": 1798722901.656272,
+    "ast_hash": "6aa1e61b46223bfdfd74e6d9842cd322",
+    "semantic_hash": ""
   },
   "lib/features/models/data/model_repository.dart": {
-    "mtime": 1788629748.3296392,
-    "seen": 1792099961.132206,
-    "ast_hash": "e6b9a61431562d030bc4111fde37eaac",
-    "semantic_hash": "e6b9a61431562d030bc4111fde37eaac"
+    "mtime": 1798722830.9956214,
+    "seen": 1798722901.656273,
+    "ast_hash": "29cf450cfae16a11e88254e97f1a5d96",
+    "semantic_hash": ""
   },
   "lib/features/models/domain/model_definition.dart": {
-    "mtime": 1792083433.8048778,
-    "seen": 1792099961.132206,
-    "ast_hash": "3dc54d57ee7f35614d6e40014ee846f7",
-    "semantic_hash": "3dc54d57ee7f35614d6e40014ee846f7"
+    "mtime": 1798722830.9975576,
+    "seen": 1798722901.656273,
+    "ast_hash": "0b476c952356bb45f21045d5f24de808",
+    "semantic_hash": ""
   },
   "lib/features/models/presentation/model_manager_screen.dart": {
-    "mtime": 1791997018.0896838,
-    "seen": 1792099961.1322072,
-    "ast_hash": "bd8ccbee6b3adf7d39face77bb7d06fc",
-    "semantic_hash": "bd8ccbee6b3adf7d39face77bb7d06fc"
+    "mtime": 1798722668.5729587,
+    "seen": 1798722901.6562738,
+    "ast_hash": "90c3a1c9acc9985355c378a5e1591a51",
+    "semantic_hash": ""
   },
   "lib/features/models/presentation/speech_model_selector.dart": {
-    "mtime": 1791997018.19036,
-    "seen": 1792099961.1322072,
-    "ast_hash": "061ce0653610e79193dfd9dede19d2ae",
-    "semantic_hash": "061ce0653610e79193dfd9dede19d2ae"
+    "mtime": 1798722831.0029058,
+    "seen": 1798722901.656275,
+    "ast_hash": "0614561fa415e52f4b112c419756da5e",
+    "semantic_hash": ""
   },
   "lib/features/onboarding/presentation/onboarding_screen.dart": {
     "mtime": 1791997071.4953964,
@@ -2724,10 +2724,10 @@
     "semantic_hash": "ab0239eecf36759c557c3576ddec21fe"
   },
   "lib/features/settings/presentation/settings_screen.dart": {
-    "mtime": 1792098499.8367825,
-    "seen": 1792099961.13221,
-    "ast_hash": "654e3ab02628e9f16e49c7e8dac101b5",
-    "semantic_hash": "654e3ab02628e9f16e49c7e8dac101b5"
+    "mtime": 1798722600.6110144,
+    "seen": 1798722901.656436,
+    "ast_hash": "cec08bb1685c9ad6b54d72a0f16358f8",
+    "semantic_hash": ""
   },
   "lib/main.dart": {
     "mtime": 1791995448.8220885,
@@ -2790,16 +2790,16 @@
     "semantic_hash": "93ffe31bf37a485b9aec414a007a1d16"
   },
   "test/model_catalog_test.dart": {
-    "mtime": 1792083433.856638,
-    "seen": 1792099961.132215,
-    "ast_hash": "d7469853e9302cc44da1bf80ce8a472e",
-    "semantic_hash": "d7469853e9302cc44da1bf80ce8a472e"
+    "mtime": 1798722425.389998,
+    "seen": 1798722901.656667,
+    "ast_hash": "f7e38a57049c86b852704915e7a9349a",
+    "semantic_hash": ""
   },
   "test/model_manager_controller_test.dart": {
-    "mtime": 1791996993.75663,
-    "seen": 1792099961.132216,
-    "ast_hash": "4a4b7f7a5e6caa4e374f0f3f99dea1fa",
-    "semantic_hash": "4a4b7f7a5e6caa4e374f0f3f99dea1fa"
+    "mtime": 1798722831.0064285,
+    "seen": 1798722901.656669,
+    "ast_hash": "298d6531b1d9932216e4f97c7a3ef1c3",
+    "semantic_hash": ""
   },
   "test/native/run-french-smoke.sh": {
     "mtime": 1791997121.9022167,
@@ -2836,5 +2836,449 @@
     "seen": 1792099961.1322188,
     "ast_hash": "2350032174dfcf45b00afc02178a6d69",
     "semantic_hash": "2350032174dfcf45b00afc02178a6d69"
+  },
+  ".codex/hooks.json": {
+    "mtime": 1792100234.7069757,
+    "seen": 1798722901.639274,
+    "ast_hash": "aa77fad46505537ad651879a6e92f451",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/Cargo.toml": {
+    "mtime": 1798722328.0142725,
+    "seen": 1798722901.6393201,
+    "ast_hash": "eafe5fd065e7a3817a8e0182d831dd32",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/include/tinyasr.h": {
+    "mtime": 1798722328.0139923,
+    "seen": 1798722901.639321,
+    "ast_hash": "8277f7c881246750567bd28b30bf1ef5",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/include/tinylid.h": {
+    "mtime": 1798722328.0136795,
+    "seen": 1798722901.639322,
+    "ast_hash": "49aac6094ab9b1efa420e9c40771a709",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/compat.rs": {
+    "mtime": 1798722328.0070713,
+    "seen": 1798722901.639322,
+    "ast_hash": "e76bb53fb2f5097da9824350931705df",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/context.rs": {
+    "mtime": 1798722328.012916,
+    "seen": 1798722901.639323,
+    "ast_hash": "d5b93bb107416faade3918e9b37367da",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/fbank.rs": {
+    "mtime": 1798722328.0054128,
+    "seen": 1798722901.639324,
+    "ast_hash": "ac63a34eb68f8c45edc4380275f2555e",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/ffi.rs": {
+    "mtime": 1798722328.0083432,
+    "seen": 1798722901.639324,
+    "ast_hash": "9ac74621513ab00fddffa9823e620905",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/file.rs": {
+    "mtime": 1798722328.0133123,
+    "seen": 1798722901.639325,
+    "ast_hash": "b13263c4288948bc9d97c6a225623079",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/kernels.rs": {
+    "mtime": 1798722328.0118582,
+    "seen": 1798722901.6393259,
+    "ast_hash": "203ea9455c7a511b8cca7f41819f4a27",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/lib.rs": {
+    "mtime": 1798722328.0079565,
+    "seen": 1798722901.6393259,
+    "ast_hash": "6ce4f3d0ff92b4816a3605c0371800a0",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/lid/ffi.rs": {
+    "mtime": 1798722328.0095167,
+    "seen": 1798722901.639327,
+    "ast_hash": "006bf958524372da8d79576dd8af5370",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/lid/gemm.rs": {
+    "mtime": 1798722328.0091963,
+    "seen": 1798722901.639327,
+    "ast_hash": "5c2335848da4b153499bf67419dd5c47",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/lid/mod.rs": {
+    "mtime": 1798722328.0099154,
+    "seen": 1798722901.639328,
+    "ast_hash": "2597e13cc41e19c4a963296b81d3115b",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/model.rs": {
+    "mtime": 1798722328.0124657,
+    "seen": 1798722901.639329,
+    "ast_hash": "165a59e7d1435415d8688ae06fe9fcdf",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/no_std_runtime.rs": {
+    "mtime": 1798722328.0086381,
+    "seen": 1798722901.639329,
+    "ast_hash": "25529b200deeb442e6ff58447650c471",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/onnx.rs": {
+    "mtime": 1798722328.0066454,
+    "seen": 1798722901.6393301,
+    "ast_hash": "d1d0b439e780a001dba136b4dff73b21",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/par.rs": {
+    "mtime": 1798722328.0109663,
+    "seen": 1798722901.6393301,
+    "ast_hash": "456b38dc7208d635ef17a3a5df7be7c6",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/pool.rs": {
+    "mtime": 1798722328.010598,
+    "seen": 1798722901.639331,
+    "ast_hash": "7e72805af6fa7474f31cefca2906c14e",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/session.rs": {
+    "mtime": 1798722328.0058177,
+    "seen": 1798722901.639331,
+    "ast_hash": "39ba65efb15f9eb1389f85f23d831bc8",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/text.rs": {
+    "mtime": 1798722328.0113072,
+    "seen": 1798722901.639332,
+    "ast_hash": "8586abead5a971fac9f01041a2188de4",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/tinypar.rs": {
+    "mtime": 1798722328.0075905,
+    "seen": 1798722901.639333,
+    "ast_hash": "b024c9d1d72f5a42ed4121aee7b5a5c5",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/vad.rs": {
+    "mtime": 1798722328.0102541,
+    "seen": 1798722901.639333,
+    "ast_hash": "6cef7fd90360f8ccc5386a722e04e9b6",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr/src/zapformer.rs": {
+    "mtime": 1798722328.0062604,
+    "seen": 1798722901.639334,
+    "ast_hash": "3d6f3297b93c17de3ecfd93dead47245",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/tinyasr_bridge.cpp": {
+    "mtime": 1798722639.4493208,
+    "seen": 1798722901.639334,
+    "ast_hash": "d2de741e5fe1008c2148b42ccdfa2489",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/kotlin/dev/cleanvoice/cleanvoice_ai/inference/TinyAsrEngine.kt": {
+    "mtime": 1798722861.525304,
+    "seen": 1798722901.65545,
+    "ast_hash": "b21277b222635960c0730a5ef817d543",
+    "semantic_hash": ""
+  },
+  "scripts/build-tinyasr-android.sh": {
+    "mtime": 1798722916.3477464,
+    "seen": 1798722953.972228,
+    "ast_hash": "e81d3349b9ac190a75850b526641555e",
+    "semantic_hash": ""
+  },
+  "test/model_import_test.dart": {
+    "mtime": 1798722831.005066,
+    "seen": 1798722901.656668,
+    "ast_hash": "e9982d24cb1f164f70f562293a0fb897",
+    "semantic_hash": ""
+  },
+  "test/native/tinyasr_smoke.cpp": {
+    "mtime": 1798722600.6439776,
+    "seen": 1798722901.6566908,
+    "ast_hash": "68179b758553a0355a782a4e2ab09f24",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1792100208.3419857,
+    "seen": 1798722901.65679,
+    "ast_hash": "518357965cdfd4f670ddb8205b3be43d",
+    "semantic_hash": ""
+  },
+  "CONTRIBUTING.md": {
+    "mtime": 1788629477.8604026,
+    "seen": 1798722901.65679,
+    "ast_hash": "f407f5937fbdf56f17b00edada885f28",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1791997008.8270767,
+    "seen": 1798722901.656791,
+    "ast_hash": "82622863767c67a3a9d051a83371111a",
+    "semantic_hash": ""
+  },
+  "THIRD_PARTY_NOTICES.md": {
+    "mtime": 1798722769.3191,
+    "seen": 1798722901.6567922,
+    "ast_hash": "e782f65bb5c92fd2e36bb06049539c8a",
+    "semantic_hash": ""
+  },
+  "analysis_options.yaml": {
+    "mtime": 1788626564.7918174,
+    "seen": 1798722901.6567922,
+    "ast_hash": "f1b482bdec79d5b1d04a661e2e10f922",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/CMakeLists.txt": {
+    "mtime": 1798722486.413607,
+    "seen": 1798722901.656793,
+    "ast_hash": "e34334970e0b3c3a4e268ce3ffc87436",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/CMakeLists.txt": {
+    "mtime": 1788626238.0,
+    "seen": 1798722901.656793,
+    "ast_hash": "e20a3cad174710d767070f0d3a750475",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/README.md": {
+    "mtime": 1788626238.0,
+    "seen": 1798722901.656794,
+    "ast_hash": "9b03a386e4be9698bd8963ed5223c7d0",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/README_sycl.md": {
+    "mtime": 1788626238.0,
+    "seen": 1798722901.6567948,
+    "ast_hash": "845f96b0fd20ef8bea61c3ae9fb08d6c",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/close-issue.yml": {
+    "mtime": 1788626238.0,
+    "seen": 1798722901.6567948,
+    "ast_hash": "8b71c7a5c74f97f35c8c28bf63fce3ab",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.656796,
+    "ast_hash": "7c3953a2f9a788cf61fc9a514968abb5",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/src/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.656796,
+    "ast_hash": "8665ce9c06e7e07b78655b95b391fedb",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/src/ggml-blas/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.656797,
+    "ast_hash": "832139b89b05d99b78bcd1543e44b749",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/src/ggml-cann/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.656797,
+    "ast_hash": "15545c1097cdd165124c88ddc1525f42",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/src/ggml-cpu/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.656798,
+    "ast_hash": "f7ccc4678694b2f010c7b9f7703f562a",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/src/ggml-cuda/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.656798,
+    "ast_hash": "558d42ebc7bac4699685a66870ba30ec",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/src/ggml-hip/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.656799,
+    "ast_hash": "d675ada0db966e13236dd5fd15bc8104",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/src/ggml-metal/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.656799,
+    "ast_hash": "97632a73f1da112c0581d09614ee1092",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/src/ggml-musa/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.6568,
+    "ast_hash": "c8711e5312db63c1cc4b2df84a2232be",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/src/ggml-opencl/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.6568,
+    "ast_hash": "dbddaae81fe10c5ef19000ac22b7ae54",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/src/ggml-rpc/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.656801,
+    "ast_hash": "4fbb33cae295d1e3d07d72c1c940ac67",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/src/ggml-sycl/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.656801,
+    "ast_hash": "0a64eede569cb675d6e66edac6f74633",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/src/ggml-vulkan/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.656802,
+    "ast_hash": "28238d00978044611758dab2ba6c3e08",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.656802,
+    "ast_hash": "0ca431b7d5855f10d0c6762a53e0def6",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/src/ggml-webgpu/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.6568031,
+    "ast_hash": "0abef245c403851cd67c332c5faddb84",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/ggml/src/ggml-zdnn/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.6568031,
+    "ast_hash": "1f3b806bd152580ab6768bcafcc8d46b",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/cpp/whisper.cpp/src/CMakeLists.txt": {
+    "mtime": 1788626239.0,
+    "seen": 1798722901.656804,
+    "ast_hash": "fe4191e9390ac2fbd1dee28a121c6b55",
+    "semantic_hash": ""
+  },
+  "app/README.md": {
+    "mtime": 1788629478.534319,
+    "seen": 1798722901.656804,
+    "ast_hash": "28048b037801591779dce379b4b369fe",
+    "semantic_hash": ""
+  },
+  "assets/fonts/OFL.txt": {
+    "mtime": 1788629941.2808867,
+    "seen": 1798722901.656805,
+    "ast_hash": "5e95cb23ed621124015c5d23224ba2d3",
+    "semantic_hash": ""
+  },
+  "docs/ANDROID.md": {
+    "mtime": 1788629478.0271316,
+    "seen": 1798722901.656805,
+    "ast_hash": "6666a7c59fa6586e7b9a1490754a46ad",
+    "semantic_hash": ""
+  },
+  "docs/ARCHITECTURE.md": {
+    "mtime": 1791997008.9372094,
+    "seen": 1798722901.656806,
+    "ast_hash": "fbd58dd9b23df0077d62e7aeee82b638",
+    "semantic_hash": ""
+  },
+  "docs/DICTATION_VALIDATION.md": {
+    "mtime": 1792099727.1029255,
+    "seen": 1798722901.656806,
+    "ast_hash": "7c7c6f0a0c2718d5cbacebbb9857808a",
+    "semantic_hash": ""
+  },
+  "docs/MODELS.md": {
+    "mtime": 1791997008.8859804,
+    "seen": 1798722901.656807,
+    "ast_hash": "a62cfaf0c87d0d2e5e86ffab9839563f",
+    "semantic_hash": ""
+  },
+  "docs/PRIVACY.md": {
+    "mtime": 1788683729.8676882,
+    "seen": 1798722901.656807,
+    "ast_hash": "b1dd1a6e6cce753f0209702db8a9319b",
+    "semantic_hash": ""
+  },
+  "docs/TINYASR.md": {
+    "mtime": 1798722861.5527322,
+    "seen": 1798722901.656808,
+    "ast_hash": "06ec77565d623a73b99f212e6286c2bb",
+    "semantic_hash": ""
+  },
+  "init.md": {
+    "mtime": 1791995482.1688225,
+    "seen": 1798722901.656808,
+    "ast_hash": "fda9965c498ad2147dc4c525b580bda5",
+    "semantic_hash": ""
+  },
+  "models/README.md": {
+    "mtime": 1788629478.1480548,
+    "seen": 1798722901.6568089,
+    "ast_hash": "22b7b812d7dd37c65a5f8d0b85bfd55b",
+    "semantic_hash": ""
+  },
+  "pubspec.yaml": {
+    "mtime": 1798722425.412888,
+    "seen": 1798722901.6568089,
+    "ast_hash": "2c530157bfe35ec0dc707752b83bf9a2",
+    "semantic_hash": ""
+  },
+  "screenshots/README.md": {
+    "mtime": 1788629478.4514272,
+    "seen": 1798722901.65681,
+    "ast_hash": "2306c50aaaa48c7e31728b0a04bc9599",
+    "semantic_hash": ""
+  },
+  "test/native/CMakeLists.txt": {
+    "mtime": 1791995945.2246106,
+    "seen": 1798722901.656811,
+    "ast_hash": "cfeb85f2008cfa8d2bc90c52b4ad7092",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
+    "mtime": 1787818352.0,
+    "seen": 1798722901.656811,
+    "ast_hash": "13e9c72ec37fac220397aa819fa1ef2d",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-mdpi/ic_launcher.png": {
+    "mtime": 1787818352.0,
+    "seen": 1798722901.656812,
+    "ast_hash": "6270344430679711b81476e29878caa7",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
+    "mtime": 1787818352.0,
+    "seen": 1798722901.656812,
+    "ast_hash": "a0a8db5985280b3679d99a820ae2db79",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
+    "mtime": 1787818352.0,
+    "seen": 1798722901.6568131,
+    "ast_hash": "afe1b655b9f32da22f9a4301bb8e6ba8",
+    "semantic_hash": ""
+  },
+  "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
+    "mtime": 1787818352.0,
+    "seen": 1798722901.6568131,
+    "ast_hash": "57838d52c318faff743130c3fcfae0c6",
+    "semantic_hash": ""
   }
 }

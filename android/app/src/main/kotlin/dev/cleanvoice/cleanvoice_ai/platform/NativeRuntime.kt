@@ -8,6 +8,7 @@ import dev.cleanvoice.cleanvoice_ai.inference.GemmaCleaner
 import dev.cleanvoice.cleanvoice_ai.inference.StrictFillerGuard
 import dev.cleanvoice.cleanvoice_ai.inference.WhisperEngine
 import dev.cleanvoice.cleanvoice_ai.inference.WhisperModels
+import dev.cleanvoice.cleanvoice_ai.inference.TinyAsrEngine
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
@@ -23,6 +24,7 @@ class NativeRuntime private constructor(context: Context) {
     private val preferences = NativePreferences(appContext)
     private val recorder = PcmRecorder(appContext)
     private val whisper = WhisperEngine()
+    private val tinyAsr = TinyAsrEngine()
     private val gemma = GemmaCleaner(appContext)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val feedback = DictationFeedback(appContext)
@@ -45,7 +47,10 @@ class NativeRuntime private constructor(context: Context) {
         // its context while the user navigates the app so the first dictation
         // does not pay that startup cost after recording stops.
         scope.launch(Dispatchers.IO) {
-            runCatching { whisper.prepare(WhisperModels.select(modelRoot, preferences.speechModel)) }
+            runCatching {
+                val model = WhisperModels.select(modelRoot, preferences.speechModel)
+                if (!model.name.endsWith(".gz")) whisper.prepare(model)
+            }
         }
     }
 
@@ -73,7 +78,9 @@ class NativeRuntime private constructor(context: Context) {
         if (owner == Session.GLOBAL) CleanVoiceAccessibilityService.updateBubbleState("listening")
         // Warm the selected model while the user speaks; no inference blocks
         // the main thread or delays stopping the AudioRecord capture.
-        scope.launch(Dispatchers.IO) { runCatching { whisper.prepare(model) } }
+        scope.launch(Dispatchers.IO) { runCatching {
+            if (!model.name.endsWith(".gz")) whisper.prepare(model)
+        } }
     }
 
     suspend fun stopRecordingOnly(trackForPlayground: Boolean = true): File = withContext(Dispatchers.IO) {
@@ -96,7 +103,9 @@ class NativeRuntime private constructor(context: Context) {
         withContext(Dispatchers.Default) {
             val model = WhisperModels.select(modelRoot, requestedModel)
             val samples = WavReader.readMonoPcm16(File(audioPath))
-            whisper.transcribe(model, samples, languageCode(requestedLanguage)).trim()
+            if (model.name.endsWith(".tzf.gz")) {
+                tinyAsr.transcribe(model, samples, languageCode(requestedLanguage))
+            } else whisper.transcribe(model, samples, languageCode(requestedLanguage)).trim()
         }
 
     suspend fun cleanTranscript(transcript: String): String {

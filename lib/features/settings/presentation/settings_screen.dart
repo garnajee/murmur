@@ -234,7 +234,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                   onTap: () => showLicensePage(
                     context: context,
                     applicationName: 'CleanVoice AI',
-                    applicationVersion: '0.2.2',
+                    applicationVersion: '0.3.0',
                   ),
                 ),
               ],
@@ -243,7 +243,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           const SizedBox(height: 20),
           Center(
             child: Text(
-              'CleanVoice AI 0.2.2 · Made for words that stay yours',
+              'CleanVoice AI 0.3.0 · Made for words that stay yours',
               style: Theme.of(context)
                   .textTheme
                   .bodySmall

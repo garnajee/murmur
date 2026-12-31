@@ -1,6 +1,15 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(cleanvoice_native LANGUAGES C CXX)
 
+set(TINYASR_ARCHIVE "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../build/tinyasr/${ANDROID_ABI}/libtinyasr.a")
+if(NOT EXISTS "${TINYASR_ARCHIVE}")
+    message(FATAL_ERROR "Run scripts/build-tinyasr-android.sh before building the APK.")
+endif()
+add_library(tinyasr_runtime STATIC IMPORTED)
+set_target_properties(tinyasr_runtime PROPERTIES IMPORTED_LOCATION "${TINYASR_ARCHIVE}")
+add_library(cleanvoice_tinyasr SHARED tinyasr_bridge.cpp)
+target_link_libraries(cleanvoice_tinyasr PRIVATE tinyasr_runtime android log dl m)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)

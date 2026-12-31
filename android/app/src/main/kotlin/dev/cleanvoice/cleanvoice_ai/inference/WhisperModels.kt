@@ -11,6 +11,16 @@ object WhisperModels {
     const val ACCURATE_SHA256 = "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69"
 
     fun select(root: File, preference: String): File {
+        if (preference == "TinyASR") {
+            val model = File(root, "tinyasr/fr-de.tzf.gz")
+            check(model.isFile && model.length() == 32274593L &&
+                File("${model.path}.sha256").isFile &&
+                File("${model.path}.sha256").readText().trim() ==
+                "bad824503ae2250abab9004e36e863746e540209e01200a2294314e185a6b226") {
+                "Téléchargez ou importez le modèle officiel TinyASR Français dans Models."
+            }
+            return model
+        }
         val fast = File(root, "whisper/$FAST_FILE")
         val accurate = File(root, "whisper/$ACCURATE_FILE")
         val fastReady = verified(fast, FAST_BYTES, FAST_SHA256)

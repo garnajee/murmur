@@ -8,6 +8,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('speech model readiness', () {
+    test(
+        'TinyASR needs both French pack and Silero VAD independently of Whisper',
+        () {
+      final onlyPack = _stateWith([_model(ModelCatalog.tinyAsrFrench)]);
+      expect(onlyPack.isSpeechModelReady('TinyASR'), isFalse);
+      final complete = _stateWith([
+        _model(ModelCatalog.tinyAsrFrench),
+        _model(ModelCatalog.tinyAsrVad),
+      ]);
+      expect(complete.isSpeechModelReady('TinyASR'), isTrue);
+      expect(complete.isSpeechModelReady('Fast'), isFalse);
+      expect(complete.isSpeechModelReady('Accurate'), isFalse);
+    });
     test('no installed speech model supports no preference', () {
       const state = ModelManagerState();
 

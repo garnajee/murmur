@@ -31,8 +31,12 @@ class ModelManagerState {
   bool get accurateReady =>
       requiredModels[ModelCatalog.whisperLargeV3Turbo.id]?.isReady ?? false;
   bool get allRequiredReady => fastReady || accurateReady;
+  bool get tinyReady =>
+      (requiredModels[ModelCatalog.tinyAsrFrench.id]?.isReady ?? false) &&
+      (requiredModels[ModelCatalog.tinyAsrVad.id]?.isReady ?? false);
 
   bool isSpeechModelReady(String preference) => switch (preference) {
+        'TinyASR' => tinyReady,
         'Fast' => fastReady,
         'Accurate' => accurateReady,
         'Auto' => allRequiredReady,
@@ -138,7 +142,7 @@ class ModelManagerController extends StateNotifier<ModelManagerState> {
     try {
       final result = await FilePicker.pickFile(
         dialogTitle: 'Import a local AI model',
-        allowedExtensions: ['bin', 'ggml', 'gguf', 'task', 'litertlm'],
+        allowedExtensions: ['bin', 'ggml', 'gguf', 'task', 'litertlm', 'gz'],
         type: FileType.custom,
       );
       if (result == null) {

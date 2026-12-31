@@ -15,12 +15,22 @@ class SpeechModelSelector extends ConsumerWidget {
         ref.watch(settingsProvider.select((value) => value.speechModel));
     final models = ref.watch(modelManagerProvider);
     final fast = choice == 'Fast' || (choice == 'Auto' && models.fastReady);
-    final ready = fast ? models.fastReady : models.accurateReady;
-    final download = choice == 'Accurate'
-        ? ModelCatalog.whisperLargeV3Turbo
-        : ModelCatalog.whisperSmall;
-    final needsDownload =
-        choice == 'Accurate' ? !models.accurateReady : !models.fastReady;
+    final tiny = choice == 'TinyASR';
+    final ready = tiny
+        ? models.tinyReady
+        : fast
+            ? models.fastReady
+            : models.accurateReady;
+    final download = tiny
+        ? ModelCatalog.tinyAsrFrench
+        : choice == 'Accurate'
+            ? ModelCatalog.whisperLargeV3Turbo
+            : ModelCatalog.whisperSmall;
+    final needsDownload = tiny
+        ? !models.tinyReady
+        : choice == 'Accurate'
+            ? !models.accurateReady
+            : !models.fastReady;
     final progress = models.downloads[download.id];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -32,6 +42,10 @@ class SpeechModelSelector extends ConsumerWidget {
               value: choice,
               isExpanded: true,
               items: const [
+                DropdownMenuItem(
+                  value: 'TinyASR',
+                  child: Text('TinyASR · Français / Deutsch'),
+                ),
                 DropdownMenuItem(
                   value: 'Auto',
                   child: Text('Auto · prefer fast'),
@@ -62,9 +76,11 @@ class SpeechModelSelector extends ConsumerWidget {
           models.loading
               ? 'Checking local models…'
               : ready
-                  ? fast
-                      ? 'Uses Small locally. Faster, but less accurate for difficult speech.'
-                      : 'Uses Turbo locally. More accurate, but slower.'
+                  ? tiny
+                      ? 'TinyASR local. Sélectionnez French ou German dans les réglages.'
+                      : fast
+                          ? 'Uses Small locally. Faster, but less accurate for difficult speech.'
+                          : 'Uses Turbo locally. More accurate, but slower.'
                   : 'Download or verify the selected speech model before recording.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
@@ -76,14 +92,21 @@ class SpeechModelSelector extends ConsumerWidget {
             TextButton.icon(
               onPressed: !enabled || models.loading
                   ? null
-                  : () => ref
-                      .read(modelManagerProvider.notifier)
-                      .download(download),
+                  : () async {
+                      final controller =
+                          ref.read(modelManagerProvider.notifier);
+                      await controller.download(download);
+                      if (tiny) {
+                        await controller.download(ModelCatalog.tinyAsrVad);
+                      }
+                    },
               icon: const Icon(Icons.download_rounded),
               label: Text(
-                choice == 'Accurate'
-                    ? 'Download Turbo (1.62 GB)'
-                    : 'Download fast model (488 MB)',
+                tiny
+                    ? 'Télécharger TinyASR + VAD (34 Mo)'
+                    : choice == 'Accurate'
+                        ? 'Download Turbo (1.62 GB)'
+                        : 'Download fast model (488 MB)',
               ),
             ),
         ],
