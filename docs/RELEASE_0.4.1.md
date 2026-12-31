@@ -10,6 +10,7 @@ Save any text you need, uninstall the previous app, and install `Murmur.apk` fro
 
 - Configured the dedicated release keystore and all required GitHub Actions signing secrets.
 - Added certificate verification before publishing, preventing releases signed with an unexpected key.
+- Fixed Android SDK setup by removing the obsolete `tools` package from CI installation.
 - Fixed release automation to use version-specific English notes from the repository.
 - Updated the app version and documented the one-time signing migration.
 
