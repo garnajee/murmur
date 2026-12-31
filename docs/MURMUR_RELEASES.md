@@ -12,6 +12,14 @@ GitHub Actions needs these repository secrets:
 and `ANDROID_KEY_PASSWORD`. Use the keystore corresponding to the installed
 certificate. CI refuses to substitute a newly generated debug certificate.
 
+Making the repository public does not create these secrets. Configure them in
+Settings → Secrets and variables → Actions. All four are required, and the
+workflow reports each missing name before starting any expensive compilation.
+The current installation uses certificate SHA-256
+`80cbace225ce47840dd0e871834173d54b3383bd9b7adefe58d5724f45401132`;
+CI verifies that the built APK retains it before uploading release assets.
+Replacing the keystore with a fresh one prevents updates to existing installs.
+
 `.github/workflows/release-android.yml` reacts to changes to `pubspec.yaml`
 on main, and builds only if its version line changed. README-only commits
 do not start the workflow. A manual dispatch is also available.
