@@ -106,6 +106,14 @@ class CleanVoiceBridge {
   }
 
   Future<String?> modelRoot() => _invoke<String>('getModelRoot');
+  Future<Map<dynamic, dynamic>> dictationStats() async =>
+      await _methods.invokeMapMethod('getDictationStats') ?? {};
+  Future<void> resetStats() => _invoke<void>('resetDictationStats');
+  Future<Map<dynamic, dynamic>> checkUpdates({bool force = false}) async =>
+      await _methods.invokeMapMethod('checkUpdates', {'force': force}) ?? {};
+  Future<Map<dynamic, dynamic>> downloadUpdate() async =>
+      await _methods.invokeMapMethod('downloadUpdate') ?? {};
+  Future<void> installUpdate() => _invoke<void>('installUpdate');
 
   Future<bool> isAccessibilityEnabled() async =>
       await _invoke<bool>('isAccessibilityEnabled') ?? false;

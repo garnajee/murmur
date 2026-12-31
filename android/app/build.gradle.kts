@@ -60,10 +60,23 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
         }
+    }
+
+    // Keep the installed certificate: CI receives the same keystore through
+    // GitHub encrypted secrets, never through source control.
+    val signingStore = System.getenv("MURMUR_KEYSTORE")
+    if (!signingStore.isNullOrBlank()) {
+        signingConfigs.create("murmurRelease") {
+            storeFile = file(signingStore)
+            storePassword = System.getenv("MURMUR_STORE_PASSWORD")
+            keyAlias = System.getenv("MURMUR_KEY_ALIAS")
+            keyPassword = System.getenv("MURMUR_KEY_PASSWORD")
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("murmurRelease")
+    } else if (System.getenv("CI") == "true") {
+        error("CI release signing key is required; refusing an incompatible certificate.")
     }
 }
 

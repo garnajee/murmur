@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Murmur</string>
+    <string name="accessibility_service_description">Détecte les champs de texte et insère votre dictée traitée localement. Aucun contenu de l’écran ne quitte cet appareil.</string>
+    <string name="dictation_channel_name">Dictée vocale</string>
+    <string name="dictation_notification_title">Murmur écoute</string>
+    <string name="dictation_notification_text">Appuyez sur la bulle pour terminer</string>
+    <string name="clipboard_channel">Texte copié</string>
+    <string name="clipboard_toast">Texte copié dans le presse-papiers</string>
+    <string name="clipboard_notification">Le texte est dans le presse-papiers, prêt à être collé.</string>
+    <string name="accessibility_label">Murmur — accès aux champs de texte</string>
+</resources>

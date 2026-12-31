@@ -3,7 +3,10 @@
 #include <mutex>
 #include <string>
 #include <vector>
+#include <fstream>
+#include <iterator>
 #include "tinyasr/include/tinyasr.h"
+#include "tinyasr/include/tinylid.h"
 
 static std::mutex mutex;
 static tinyasr_models *models = nullptr;
@@ -11,7 +14,7 @@ static std::string loaded;
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_dev_cleanvoice_cleanvoice_1ai_inference_TinyAsrEngine_transcribeNative(
-    JNIEnv *env, jobject, jstring modelPath, jstring vadPath, jfloatArray audio, jstring language) {
+    JNIEnv *env, jobject, jstring modelPath, jstring vadPath, jstring lidPath, jfloatArray audio, jstring language) {
     std::lock_guard<std::mutex> guard(mutex);
     auto string = [env](jstring value) {
         const char *chars = env->GetStringUTFChars(value, nullptr);
@@ -23,7 +26,8 @@ Java_dev_cleanvoice_cleanvoice_1ai_inference_TinyAsrEngine_transcribeNative(
         env->ThrowNew(env->FindClass("java/lang/IllegalStateException"), message);
         return nullptr;
     };
-    const auto path = string(modelPath), vad = string(vadPath), lang = string(language);
+    const auto path = string(modelPath), vad = string(vadPath);
+    auto lang = string(language);
     char error[1024] = {};
     if (!models || loaded != path) {
         tinyasr_free(models);
@@ -32,6 +36,33 @@ Java_dev_cleanvoice_cleanvoice_1ai_inference_TinyAsrEngine_transcribeNative(
         if (!models) return fail(error);
         loaded = path;
         tinyasr_set_threads(models, 2);
+    }
+    if (lang == "auto") {
+        static TinylidModel *lid = nullptr;
+        if (!lid) {
+            auto read = [](const std::string &name) {
+                std::ifstream file(name, std::ios::binary);
+                return std::vector<uint8_t>((std::istreambuf_iterator<char>(file)), {});
+            };
+            const auto bytes = read(string(lidPath)), vadBytes = read(vad);
+            lid = tinylid_load(bytes.data(), bytes.size());
+            if (!lid) return fail("Invalid TinyLID model. Download Auto-detect again.");
+            if (tinylid_set_vad(lid, vadBytes.data(), vadBytes.size()) != 0) {
+                tinylid_free(lid); lid = nullptr; return fail("Invalid Silero VAD.");
+            }
+            tinylid_set_threads(lid, 2);
+        }
+        std::string candidates;
+        for (uint32_t i = 0; i < tinyasr_lang_count(models); ++i) {
+            if (i) candidates += ',';
+            candidates += tinyasr_lang(models, i);
+        }
+        std::vector<float> sample(std::min(env->GetArrayLength(audio), 16000 * 60));
+        env->GetFloatArrayRegion(audio, 0, sample.size(), sample.data());
+        char detected[32] = {};
+        if (tinylid_detect(lid, sample.data(), sample.size(), candidates.c_str(), detected, sizeof(detected), nullptr) != 1)
+            return fail("No speech detected for language identification.");
+        lang = detected;
     }
     tinyasr_file *file = tinyasr_file_new(models, lang.c_str(), 4, error, sizeof(error));
     if (!file) return fail(error);

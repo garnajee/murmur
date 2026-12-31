@@ -47,10 +47,10 @@ class VoiceBubbleView(context: Context) : View(context) {
                 lastFrameAt = SystemClock.uptimeMillis()
             }
             contentDescription = when (value) {
-                State.IDLE -> "Start CleanVoice dictation"
-                State.LISTENING -> "Stop CleanVoice dictation"
-                State.PROCESSING -> "CleanVoice is processing"
-                State.ERROR -> "CleanVoice error"
+                State.IDLE -> "Start Murmur dictation"
+                State.LISTENING -> "Stop Murmur dictation"
+                State.PROCESSING -> "Murmur is processing"
+                State.ERROR -> "Murmur error"
             }
             invalidate()
         }

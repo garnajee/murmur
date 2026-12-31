@@ -12,6 +12,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.widget.Toast
+import dev.cleanvoice.cleanvoice_ai.R
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 
@@ -35,10 +36,10 @@ class DictationFeedback(private val context: Context) {
     // Called on the main thread, only when automatic insertion is disabled.
     fun copyAndNotify(text: String) {
         context.getSystemService(ClipboardManager::class.java)
-            .setPrimaryClip(ClipData.newPlainText("CleanVoice", text))
+            .setPrimaryClip(ClipData.newPlainText("Murmur", text))
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Texte copié", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, context.getString(R.string.clipboard_channel), NotificationManager.IMPORTANCE_LOW),
         )
         val permissionGranted = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(
             context, Manifest.permission.POST_NOTIFICATIONS,
@@ -46,15 +47,15 @@ class DictationFeedback(private val context: Context) {
         val channelEnabled = manager.getNotificationChannel(CHANNEL)?.importance !=
             NotificationManager.IMPORTANCE_NONE
         if (!permissionGranted || !manager.areNotificationsEnabled() || !channelEnabled) {
-            Toast.makeText(context, "Texte copié dans le presse-papiers", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.clipboard_toast), Toast.LENGTH_SHORT).show()
             return
         }
         manager.notify(
             2402,
             NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_menu_edit)
-                .setContentTitle("CleanVoice")
-                .setContentText("Le texte est dans le presse-papiers, prêt à être collé.")
+                .setContentTitle("Murmur")
+                .setContentText(context.getString(R.string.clipboard_notification))
                 .setSilent(true)
                 .setAutoCancel(true)
                 .setTimeoutAfter(10_000)

@@ -9,7 +9,7 @@ class SettingsState {
     this.autoInsert = true,
     this.haptics = true,
     this.bubbleEnabled = true,
-    this.language = 'French',
+    this.language = 'Auto-detect',
     this.backend = 'Auto',
     this.speechModel = 'Auto',
   });
@@ -85,8 +85,10 @@ class SettingsController extends StateNotifier<SettingsState> {
   }
 
   static String _initialLanguage(LocalPreferences preferences) {
-    final saved =
-        preferences.get<String>(PreferenceKeys.preferredLanguage, 'French');
+    final saved = preferences.get<String>(
+      PreferenceKeys.preferredLanguage,
+      'Auto-detect',
+    );
     // Migrate the old automatic default for this French dictation workflow.
     // Explicit choices, including later selection of Auto-detect, are kept.
     return !preferences.get<bool>(

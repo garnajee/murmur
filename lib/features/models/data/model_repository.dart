@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cleanvoice_ai/core/native/cleanvoice_bridge.dart';
 import 'package:cleanvoice_ai/features/models/domain/model_definition.dart';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as path;
@@ -28,6 +30,89 @@ class ModelRepository {
 
   final CleanVoiceBridge _bridge;
   final http.Client _client;
+
+  Future<void> loadCatalog({bool online = false}) async {
+    final root = await ensureModelRoot();
+    final cache = File(path.join(root.path, 'tinyasr', 'catalog.json'));
+    Map<String, dynamic>? saved;
+    if (online) {
+      final info = await _client
+          .get(
+            Uri.parse(
+              'https://huggingface.co/api/models/TelegramMessenger/TinyASR',
+            ),
+          )
+          .timeout(const Duration(seconds: 20));
+      if (info.statusCode != 200) {
+        throw const HttpException('TinyASR catalog unavailable');
+      }
+      final revision = (jsonDecode(info.body) as Map)['sha'] as String;
+      if (!RegExp(r'^[a-f0-9]{40}$').hasMatch(revision)) {
+        throw const FormatException('Invalid catalog revision');
+      }
+      final response = await _client
+          .get(
+            Uri.parse(
+              'https://huggingface.co/api/models/TelegramMessenger/TinyASR/tree/$revision/models?expand=true',
+            ),
+          )
+          .timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) {
+        throw const HttpException('TinyASR catalog unavailable');
+      }
+      saved = {'revision': revision, 'files': jsonDecode(response.body)};
+      await cache.writeAsString(jsonEncode(saved));
+    } else if (await cache.exists()) {
+      saved = jsonDecode(await cache.readAsString()) as Map<String, dynamic>;
+    } else {
+      saved =
+          jsonDecode(await rootBundle.loadString('assets/tinyasr-catalog.json'))
+              as Map<String, dynamic>;
+    }
+    final revision = saved['revision'] as String;
+    if (!RegExp(r'^[a-f0-9]{40}$').hasMatch(revision)) return;
+    final packs = <ModelDefinition>[];
+    for (final entry in saved['files'] as List) {
+      final name = path.basename(entry['path'] as String);
+      final hash = (entry['lfs'] as Map?)?['oid'];
+      final size = entry['size'];
+      if (!RegExp(r'^[a-zA-Z0-9-]+\.tzf\.gz$').hasMatch(name) ||
+          hash is! String ||
+          !RegExp(r'^[a-f0-9]{64}$').hasMatch(hash) ||
+          size is! int ||
+          size < 1024 ||
+          size > 100000000) {
+        continue;
+      }
+      packs.add(
+        ModelDefinition(
+          id: 'tinyasr-${name.replaceAll('.tzf.gz', '')}',
+          name: 'TinyASR · ${name.replaceAll('.tzf.gz', '')}',
+          subtitle: 'Recommandé · Recommended · Offline INT4',
+          kind: ModelKind.tinyasr,
+          fileName: name,
+          downloadUri: Uri.parse(
+            'https://huggingface.co/TelegramMessenger/TinyASR/resolve/$revision/models/$name',
+          ),
+          expectedBytes: size,
+          sha256: hash,
+          ramRecommendation: 'Local · ~100 Mo RAM',
+        ),
+      );
+    }
+    if (packs.isNotEmpty) ModelCatalog.tinyPacks = packs;
+  }
+
+  Future<void> _register(ModelDefinition definition, File file) async {
+    if (!definition.fileName.endsWith('.tzf.gz')) return;
+    await File('${file.path}.json').writeAsString(
+      jsonEncode({
+        'bytes': definition.expectedBytes,
+        'sha256': definition.sha256,
+        'languages': definition.languages,
+      }),
+    );
+  }
 
   Future<Directory> ensureModelRoot() async {
     final nativePath = await _bridge.modelRoot();
@@ -151,6 +236,7 @@ class ModelRepository {
     }
     await partial.rename(destination.path);
     await File('${destination.path}.sha256').writeAsString(definition.sha256);
+    await _register(definition, destination);
   }
 
   Future<InstalledModel> verify(ModelDefinition definition) async {
@@ -160,6 +246,7 @@ class ModelRepository {
     );
     await _verifyFile(file, definition);
     await File('${file.path}.sha256').writeAsString(definition.sha256);
+    await _register(definition, file);
     return status(definition);
   }
 
@@ -178,11 +265,13 @@ class ModelRepository {
     required String fileName,
     required Stream<List<int>> bytes,
   }) async {
-    final tinyDefinition = switch (path.basename(fileName).toLowerCase()) {
-      'fr-de.tzf.gz' => ModelCatalog.tinyAsrFrench,
-      'silero_vad.onnx.gz' => ModelCatalog.tinyAsrVad,
-      _ => null,
-    };
+    ModelDefinition? tinyDefinition;
+    for (final definition in ModelCatalog.builtInModels) {
+      if (definition.kind == ModelKind.tinyasr &&
+          definition.fileName == path.basename(fileName).toLowerCase()) {
+        tinyDefinition = definition;
+      }
+    }
     if (fileName.toLowerCase().contains('tinyasr') &&
         fileName.endsWith('.gguf')) {
       throw const FormatException(
@@ -238,6 +327,7 @@ class ModelRepository {
     }
     await partial.rename(destination.path);
     await File('${destination.path}.sha256').writeAsString(hash);
+    if (tinyDefinition != null) await _register(tinyDefinition, destination);
     return tinyDefinition == null
         ? _customStatus(destination)
         : status(tinyDefinition);

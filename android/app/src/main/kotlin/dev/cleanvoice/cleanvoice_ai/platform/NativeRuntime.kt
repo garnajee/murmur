@@ -28,6 +28,7 @@ class NativeRuntime private constructor(context: Context) {
     private val gemma = GemmaCleaner(appContext)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val feedback = DictationFeedback(appContext)
+    val stats = DictationStats(appContext)
     private enum class Session { IDLE, PLAYGROUND, GLOBAL, PLAYGROUND_PROCESSING, GLOBAL_PROCESSING }
     private val session = AtomicReference(Session.IDLE)
     private val globalFinishing = AtomicBoolean(false)
@@ -103,9 +104,11 @@ class NativeRuntime private constructor(context: Context) {
         withContext(Dispatchers.Default) {
             val model = WhisperModels.select(modelRoot, requestedModel)
             val samples = WavReader.readMonoPcm16(File(audioPath))
-            if (model.name.endsWith(".tzf.gz")) {
+            val raw = if (model.name.endsWith(".tzf.gz")) {
                 tinyAsr.transcribe(model, samples, languageCode(requestedLanguage))
             } else whisper.transcribe(model, samples, languageCode(requestedLanguage)).trim()
+            if (raw.isNotBlank()) stats.record(raw, samples.size / 16000.0, languageCode(requestedLanguage))
+            raw
         }
 
     suspend fun cleanTranscript(transcript: String): String {

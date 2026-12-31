@@ -29,9 +29,31 @@ class ModelDefinition {
   final String ramRecommendation;
 
   String get directoryName => kind.name;
+
+  List<String> get languages => fileName.endsWith('.tzf.gz')
+      ? fileName
+          .replaceAll('.tzf.gz', '')
+          .split('-')
+          .where((c) => RegExp(r'^[a-z]{2,3}$').hasMatch(c))
+          .toList()
+      : const [];
 }
 
 abstract final class ModelCatalog {
+  static List<ModelDefinition> tinyPacks = [tinyAsrFrench];
+  static final tinyLid = ModelDefinition(
+    id: 'tinyasr-lid',
+    name: 'TinyLID · Auto-detect',
+    subtitle: 'Détection locale de la langue · Local language detection',
+    kind: ModelKind.tinyasr,
+    fileName: 'tinylid.bin.gz',
+    downloadUri: Uri.parse(
+      'https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/tinylid.bin.gz',
+    ),
+    expectedBytes: 3877996,
+    sha256: '40237963d6012b31ac8a62a3efe887f0a1a1a07ed6dd99bf0b3e48b739029876',
+    ramRecommendation: '4 Mo · Auto-detect',
+  );
   static final tinyAsrFrench = ModelDefinition(
     id: 'tinyasr-fr-de',
     name: 'TinyASR Français / Deutsch',
@@ -105,8 +127,9 @@ abstract final class ModelCatalog {
   );
 
   static List<ModelDefinition> get builtInModels => [
-        tinyAsrFrench,
+        ...tinyPacks,
         tinyAsrVad,
+        tinyLid,
         whisperSmall,
         whisperLargeV3Turbo,
         gemmaE4B,

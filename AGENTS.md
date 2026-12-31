@@ -27,7 +27,7 @@ Use `flutter_test` for Dart and JUnit 4 for Kotlin. Name Dart files `*_test.dart
 
 ## Commit & Pull Request Guidelines
 
-History currently contains only `Initial commit`, so no formal commit convention exists. Use short, imperative subjects such as `Add model checksum validation`, and keep commits focused. Pull requests should describe user-visible behavior, privacy impact, tests run, and model/runtime compatibility. Link relevant issues; include screenshots for UI changes and raw/clean transcript pairs for cleaning changes. For native work, report device, Android version, backend, latency, and peak memory.
+Use short, imperative subjects such as `Add model checksum validation`, and keep commits focused. Pull requests should describe user-visible behavior, privacy impact, tests run, and model/runtime compatibility. Link relevant issues; include screenshots for UI changes and raw/clean transcript pairs for cleaning changes. For native work, report device, Android version, backend, latency, and peak memory.
 
 ## Security & Privacy
 
@@ -35,7 +35,7 @@ Never commit model binaries, recordings, signing keys, `android/local.properties
 
 ## graphify
 
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+Graphify output is generated locally on demand in `graphify-out/` and is ignored by Git. The generated output was removed at the owner's request. Do not commit generated graph caches or APKs.
 
 When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
 
@@ -44,5 +44,4 @@ Rules:
 - Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
-- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+- After modifying code, run `graphify update .` if a local graph exists (AST-only, no API cost). Respect explicit requests to remove generated output.

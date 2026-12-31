@@ -16,6 +16,7 @@ void main() {
       final complete = _stateWith([
         _model(ModelCatalog.tinyAsrFrench),
         _model(ModelCatalog.tinyAsrVad),
+        _model(ModelCatalog.tinyLid),
       ]);
       expect(complete.isSpeechModelReady('TinyASR'), isTrue);
       expect(complete.isSpeechModelReady('Fast'), isFalse);

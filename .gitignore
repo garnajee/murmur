@@ -23,3 +23,8 @@ models/custom/*
 
 # OS
 .DS_Store
+*.keystore
+*.jks
+*.apk
+graphify-out/
+models/tinyasr/*

@@ -1,6 +1,7 @@
 package dev.cleanvoice.cleanvoice_ai.inference
 
 import java.io.File
+import org.json.JSONObject
 
 object WhisperModels {
     const val FAST_FILE = "ggml-small.bin"
@@ -11,6 +12,23 @@ object WhisperModels {
     const val ACCURATE_SHA256 = "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69"
 
     fun select(root: File, preference: String): File {
+        if (preference == "Auto") {
+            val candidates = File(root,"tinyasr").listFiles()?.filter { it.name.endsWith(".tzf.gz") }.orEmpty()
+            for (file in candidates.sortedByDescending { it.name.startsWith(java.util.Locale.getDefault().language + "-") }) {
+                val selected = runCatching { select(root,"tinyasr:${file.name}:auto") }.getOrNull()
+                if(selected != null && File(root,"tinyasr/silero_vad.onnx.gz").isFile && File(root,"tinyasr/tinylid.bin.gz").isFile) return selected
+            }
+        }
+        if (preference.startsWith("tinyasr:")) {
+            val name = preference.split(':').getOrNull(1).orEmpty()
+            require(Regex("[a-zA-Z0-9-]+\\.tzf\\.gz").matches(name)) { "Invalid TinyASR pack" }
+            val model = File(root, "tinyasr/$name")
+            val metadata = File("${model.path}.json")
+            check(model.isFile && metadata.isFile) { "Download the selected TinyASR pack in Models." }
+            val info = JSONObject(metadata.readText())
+            check(model.length() == info.getLong("bytes") && File("${model.path}.sha256").readText().trim() == info.getString("sha256")) { "Verify the TinyASR pack in Models." }
+            return model
+        }
         if (preference == "TinyASR") {
             val model = File(root, "tinyasr/fr-de.tzf.gz")
             check(model.isFile && model.length() == 32274593L &&

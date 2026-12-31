@@ -37,6 +37,7 @@ class CleanVoiceAccessibilityService : AccessibilityService() {
         }
 
         if (editable != null) {
+            if(currentTarget != editable || event.eventType == AccessibilityEvent.TYPE_VIEW_FOCUSED) overlay.resetDismissal()
             replaceTarget(editable)
             if (preferences.bubbleEnabled) overlay.show() else overlay.hide()
             EventSinkHub.emit("focusChanged", mapOf("value" to 1.0))

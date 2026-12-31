@@ -1,6 +1,6 @@
 # TinyASR Android
 
-CleanVoice 0.3.0 adds the original Telegram TinyASR INT4 runtime, compiled
+Murmur 0.3.0 adds the original Telegram TinyASR INT4 runtime, compiled
 from Rust and called through JNI. All audio inference runs on the device.
 The original format is `.tzf.gz` (not `.fzf`). The GGUF conversion requires
 audio.cpp and is not supported by this engine or by whisper.cpp.

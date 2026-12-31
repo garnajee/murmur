@@ -1,3 +1,4 @@
+import 'package:cleanvoice_ai/core/i18n.dart';
 import 'package:flutter/material.dart';
 
 class StatusBadge extends StatelessWidget {
@@ -28,7 +29,7 @@ class StatusBadge extends StatelessWidget {
             Icon(icon, size: 13, color: color),
             const SizedBox(width: 5),
           ],
-          Text(
+          MurmurText(
             label,
             style: TextStyle(
               color: color,

@@ -8,15 +8,15 @@ import org.json.JSONArray
 class TinyAsrEngine {
     @Synchronized
     fun transcribe(model: File, audio: FloatArray, language: String): String {
-        require(language == "fr" || language == "de") {
-            "TinyASR Français : sélectionnez French ou German (pas Auto-detect)."
-        }
         val vad = File(model.parentFile, "silero_vad.onnx.gz")
         check(vad.isFile) { "Téléchargez aussi le VAD Silero dans Models." }
         System.loadLibrary("cleanvoice_tinyasr")
         val modelFile = unpack(model, 160L * 1024 * 1024)
         val vadFile = unpack(vad, 16L * 1024 * 1024)
-        val chunks = JSONArray(transcribeNative(modelFile.path, vadFile.path, SpeechInput.prepare(audio), language))
+        val lid = File(model.parentFile, "tinylid.bin.gz")
+        if (language == "auto") check(lid.isFile) { "Download Auto-detect (TinyLID) in Models." }
+        val lidPath = if (lid.isFile) unpack(lid, 32L * 1024 * 1024).path else ""
+        val chunks = JSONArray(transcribeNative(modelFile.path, vadFile.path, lidPath, SpeechInput.prepare(audio), language))
         val text = StringBuilder()
         for (i in 0 until chunks.length()) {
             val words = chunks.getJSONArray(i)
@@ -55,5 +55,5 @@ class TinyAsrEngine {
         }
     }
 
-    private external fun transcribeNative(model: String, vad: String, audio: FloatArray, language: String): String
+    private external fun transcribeNative(model: String, vad: String, lid: String, audio: FloatArray, language: String): String
 }

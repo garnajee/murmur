@@ -30,18 +30,35 @@ class ModelManagerState {
       requiredModels[ModelCatalog.whisperSmall.id]?.isReady ?? false;
   bool get accurateReady =>
       requiredModels[ModelCatalog.whisperLargeV3Turbo.id]?.isReady ?? false;
-  bool get allRequiredReady => fastReady || accurateReady;
+  bool get allRequiredReady =>
+      fastReady ||
+      accurateReady ||
+      ModelCatalog.tinyPacks.any((pack) =>
+          (requiredModels[pack.id]?.isReady ?? false) &&
+          (requiredModels[ModelCatalog.tinyAsrVad.id]?.isReady ?? false) &&
+          (requiredModels[ModelCatalog.tinyLid.id]?.isReady ?? false),);
   bool get tinyReady =>
       (requiredModels[ModelCatalog.tinyAsrFrench.id]?.isReady ?? false) &&
-      (requiredModels[ModelCatalog.tinyAsrVad.id]?.isReady ?? false);
+      (requiredModels[ModelCatalog.tinyAsrVad.id]?.isReady ?? false) &&
+      (requiredModels[ModelCatalog.tinyLid.id]?.isReady ?? false);
 
-  bool isSpeechModelReady(String preference) => switch (preference) {
-        'TinyASR' => tinyReady,
-        'Fast' => fastReady,
-        'Accurate' => accurateReady,
-        'Auto' => allRequiredReady,
-        _ => false,
-      };
+  bool isSpeechModelReady(String preference) {
+    if (preference.startsWith('tinyasr:')) {
+      final file = preference.split(':')[1];
+      return (requiredModels['tinyasr-${file.replaceAll('.tzf.gz', '')}']
+                  ?.isReady ??
+              false) &&
+          (requiredModels[ModelCatalog.tinyAsrVad.id]?.isReady ?? false) &&
+          (requiredModels[ModelCatalog.tinyLid.id]?.isReady ?? false);
+    }
+    return switch (preference) {
+      'TinyASR' => tinyReady,
+      'Fast' => fastReady,
+      'Accurate' => accurateReady,
+      'Auto' => allRequiredReady,
+      _ => false,
+    };
+  }
 
   ModelManagerState copyWith({
     Map<String, InstalledModel>? requiredModels,
@@ -74,6 +91,31 @@ class ModelManagerController extends StateNotifier<ModelManagerState> {
   ModelManagerController(this._repository) : super(const ModelManagerState());
 
   final ModelRepository _repository;
+
+  Future<void> queryCatalog() async {
+    state = state.copyWith(actionInProgress: true, clearFeedback: true);
+    try {
+      await _repository.loadCatalog(online: true);
+      await refresh();
+    } catch (error) {
+      state = state.copyWith(error: error.toString());
+    } finally {
+      state = state.copyWith(actionInProgress: false);
+    }
+  }
+
+  Future<void> downloadTiny(ModelDefinition definition) async {
+    for (final model in [
+      definition,
+      ModelCatalog.tinyAsrVad,
+      ModelCatalog.tinyLid,
+    ]) {
+      if (!(state.requiredModels[model.id]?.isReady ?? false)) {
+        await download(model);
+        if (state.error != null) return;
+      }
+    }
+  }
 
   Future<void> refresh() async {
     state = state.copyWith(loading: true, clearFeedback: true);

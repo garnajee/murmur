@@ -1,5 +1,5 @@
 abstract final class AppConstants {
-  static const appName = 'CleanVoice AI';
+  static const appName = 'Murmur';
   static const methodChannel = 'dev.cleanvoice.ai/methods';
   static const eventChannel = 'dev.cleanvoice.ai/events';
 

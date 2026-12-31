@@ -1,6 +1,6 @@
 # Privacy design
 
-CleanVoice AI is local-first by construction.
+Murmur is local-first by construction.
 
 ## Data that stays local
 

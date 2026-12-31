@@ -1,3 +1,4 @@
+import 'package:cleanvoice_ai/core/i18n.dart';
 import 'package:cleanvoice_ai/core/theme/app_colors.dart';
 import 'package:cleanvoice_ai/shared/presentation/widgets/brand_mark.dart';
 import 'package:flutter/material.dart';
@@ -25,9 +26,9 @@ class ScreenHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              MurmurText(title, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 3),
-              Text(
+              MurmurText(
                 subtitle,
                 style: Theme.of(context)
                     .textTheme

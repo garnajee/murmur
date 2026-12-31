@@ -1,13 +1,15 @@
 name: cleanvoice_ai
 description: Offline AI speech-to-text for Android with strict filler-word removal.
 publish_to: none
-version: 0.3.0+5
+version: 0.4.0+6
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
 
 dependencies:
   flutter:
+    sdk: flutter
+  flutter_localizations:
     sdk: flutter
   crypto: ^3.0.6
   drift: ^2.26.0
@@ -32,6 +34,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/tinyasr-catalog.json
     - assets/fonts/OFL.txt
   fonts:
     - family: Inter

@@ -1,3 +1,4 @@
+import 'package:cleanvoice_ai/core/i18n.dart';
 import 'package:cleanvoice_ai/core/theme/app_colors.dart';
 import 'package:cleanvoice_ai/features/models/presentation/speech_model_selector.dart';
 import 'package:cleanvoice_ai/features/playground/application/playground_controller.dart';
@@ -30,7 +31,7 @@ class PlaygroundScreen extends ConsumerWidget {
         children: [
           const ScreenHeader(
             title: 'Playground',
-            subtitle: 'Hear exactly what CleanVoice changes',
+            subtitle: 'Hear exactly what Murmur changes',
           ),
           const SizedBox(height: 24),
           Card(
@@ -46,14 +47,14 @@ class PlaygroundScreen extends ConsumerWidget {
                   const SizedBox(height: 2),
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 180),
-                    child: Text(
+                    child: MurmurText(
                       _phaseTitle(state),
                       key: ValueKey(state.phase),
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
                   const SizedBox(height: 5),
-                  Text(
+                  MurmurText(
                     listening
                         ? _formatDuration(state.elapsed)
                         : processing
@@ -80,7 +81,7 @@ class PlaygroundScreen extends ConsumerWidget {
                         .map(
                           (language) => DropdownMenuItem(
                             value: language,
-                            child: Text(language),
+                            child: MurmurText(language),
                           ),
                         )
                         .toList(),
@@ -98,7 +99,7 @@ class PlaygroundScreen extends ConsumerWidget {
                     FilledButton.icon(
                       onPressed: controller.stop,
                       icon: const Icon(Icons.stop_rounded),
-                      label: const Text('Stop recording'),
+                      label: const MurmurText('Stop recording'),
                     ),
                   const SizedBox(height: 12),
                   SpeechModelSelector(enabled: !listening && !processing),
@@ -111,7 +112,7 @@ class PlaygroundScreen extends ConsumerWidget {
                             ? null
                             : controller.runExample,
                         icon: const Icon(Icons.science_outlined, size: 18),
-                        label: const Text('Try example'),
+                        label: const MurmurText('Try example'),
                       ),
                       if (state.phase == RecordingPhase.complete ||
                           state.phase == RecordingPhase.error) ...[
@@ -148,7 +149,7 @@ class PlaygroundScreen extends ConsumerWidget {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
+                    child: MurmurText(
                       state.error!,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
@@ -186,7 +187,7 @@ class PlaygroundScreen extends ConsumerWidget {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Cleaned transcript copied'),
+                            content: MurmurText('Cleaned transcript copied'),
                           ),
                         );
                       }
@@ -204,7 +205,7 @@ class PlaygroundScreen extends ConsumerWidget {
               ),
               const SizedBox(width: 7),
               Expanded(
-                child: Text(
+                child: MurmurText(
                   'A deterministic guard rejects any model output that changes non-filler wording.',
                   style: Theme.of(context)
                       .textTheme
@@ -253,8 +254,9 @@ class _TranscriptPanel extends StatelessWidget {
             const SizedBox(height: 16),
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 220),
-              child: Text(
+              child: MurmurText(
                 text.isEmpty ? placeholder : text,
+                translate: text.isEmpty,
                 key: ValueKey(text),
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: text.isEmpty

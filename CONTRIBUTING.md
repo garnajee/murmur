@@ -1,4 +1,4 @@
-# Contributing to CleanVoice AI
+# Contributing to Murmur
 
 Thank you for helping build private, dependable voice typing.
 

@@ -1,6 +1,6 @@
 # Architecture
 
-CleanVoice AI separates product UI, state, storage, Android capabilities, and inference so that the privacy and no-rewrite guarantees can be tested independently.
+Murmur separates product UI, state, storage, Android capabilities, and inference so that the privacy and no-rewrite guarantees can be tested independently.
 
 ## Flutter layer
 

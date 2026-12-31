@@ -1,3 +1,4 @@
+import 'package:cleanvoice_ai/core/i18n.dart';
 import 'package:cleanvoice_ai/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -22,10 +23,10 @@ class SectionTitle extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              MurmurText(title, style: Theme.of(context).textTheme.titleLarge),
               if (caption != null) ...[
                 const SizedBox(height: 4),
-                Text(
+                MurmurText(
                   caption!,
                   style: Theme.of(context)
                       .textTheme

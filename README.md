@@ -1,16 +1,28 @@
-# CleanVoice AI
+# Murmur
 
 > Offline AI speech-to-text for Android with intelligent filler-word removal and direct text insertion.
 
-CleanVoice AI is an open-source Flutter application for private voice typing anywhere on Android. It records 16 kHz PCM audio, transcribes it locally with multilingual Whisper Small or Large V3 Turbo, removes only permitted hesitation sounds with a strict local cleaner, and inserts the guarded result into the focused text field through Android Accessibility APIs.
+Murmur is a Flutter application for private voice typing anywhere on Android. It records 16 kHz PCM audio, transcribes it locally with TinyASR or Whisper, removes only permitted hesitation sounds with a strict local cleaner, and inserts the result into the focused text field.
+
+## Murmur 0.4
+
+- TinyASR language picker with device-language recommendation and official Hugging Face catalog refresh; Whisper remains an alternative.
+- Guided first launch: Android permissions, then a verified language pack plus Silero VAD and TinyLID.
+- Real local auto-detection among the languages of the installed pack.
+- French interface for French devices, English otherwise; recognized text is never translated.
+- Offline word counters and weighted words/minute for both Playground and bubble dictation.
+- Drag an idle bubble to the bottom × to dismiss it for the current text field.
+- Signed GitHub release workflow and in-app update downloads with checksum/package/certificate checks. Android confirms installation; the downloaded APK is deleted after updating.
+
+See [release and privacy details](docs/MURMUR_RELEASES.md), including signing secrets required by CI. The repository must be public for unauthenticated in-app updates.
 
 No audio or transcript leaves the device. There are no cloud inference APIs, accounts, analytics, or telemetry.
 
 ## Features
 
-- Fully offline after one verified Whisper model is downloaded
+- Fully offline recognition after a verified TinyASR pack and auxiliaries (or Whisper model) are downloaded
 - Fast Whisper Small and higher-accuracy Large V3 Turbo transcription through a vendored `whisper.cpp` JNI runtime
-- French selected by default, with explicit language selection in Settings and Playground
+- Automatic language detection by default, with explicit language selection available
 - Instant deterministic cleaning by default, with optional Gemma 4 E4B inference through Google LiteRT-LM 0.16.1
 - Strict post-generation guard that rejects rewriting or changed wording
 - Draggable 64dp overlay bubble with idle, listening, processing, and error states
@@ -42,7 +54,7 @@ Accessibility ACTION_SET_TEXT at the current cursor
 
 The cleaner may remove only standalone hesitation sounds such as `euh`, `uh`, `um`, `er`, and `hmm`. It does not summarize, paraphrase, translate, improve grammar, reorder words, or collapse repeated meaningful phrases.
 
-The **Speech model** setting is separate from the cleaner backend. **Auto** prefers a verified Small model and otherwise uses a verified Turbo model; **Fast** requires Small, and **Accurate** requires Turbo. Small uses less storage and inference time, but may be less accurate for difficult speech. Model selection never starts a download automatically. The selected local model preloads while you speak to reduce the wait after stopping.
+The **Speech model** setting is separate from the cleaner backend. Initial setup recommends TinyASR for the device language; **Auto** prefers an installed verified TinyASR pack, then Small, then Turbo. **Fast** requires Small; **Accurate** requires Turbo. Model downloads are explicit user actions.
 
 The default **Auto** cleaner backend takes the fast deterministic path. This is not a weaker fallback: the safety guard already accepts only the exact deterministic result, so running the 4B model cannot produce a different accepted output. Selecting **CPU** or **GPU** explicitly still runs the local Gemma/LiteRT engine for testing and compatibility.
 
@@ -64,7 +76,7 @@ CLEAN  I think I think we should go there
 - About 488 MB of private app storage for Small, plus space for the application and recordings; optional Turbo uses 1.62 GB and Gemma uses 3.66 GB
 - Microphone, Accessibility Service, and Display over other apps permissions
 
-Onboarding recommends Small for quick dictation. Existing verified Turbo installations continue to work without another download. Gemma is optional with the default Auto cleaner. Custom runtime selection is not yet supported.
+Onboarding recommends TinyASR for quick dictation. Existing verified Whisper installations continue to work. Gemma is optional with the default Auto cleaner.
 
 On one 4.49-second synthetic French sample, explicit-French inference took 2.225 seconds with Small versus 12.87 seconds with Turbo on the development Mac CPU (six threads). Small also preserved negation, a question, and a meaningful repetition across three additional French phrases, taking 2.216–2.273 seconds per phrase. These are desktop observations, not Android latency guarantees; see [dictation validation](docs/DICTATION_VALIDATION.md) for methodology and outstanding device checks.
 
@@ -89,6 +101,7 @@ flutter pub get
 dart run build_runner build
 flutter analyze
 flutter test
+sh scripts/build-tinyasr-android.sh
 flutter build apk --debug
 ```
 
@@ -110,10 +123,10 @@ management](docs/MODELS.md#in-place-application-updates).
 ## Android setup
 
 1. Install the application on a physical Android device.
-2. Open CleanVoice and grant microphone access.
-3. Enable **CleanVoice text field access** in Android Accessibility settings.
-4. Allow CleanVoice to display over other apps.
-5. Download and verify Whisper Small (488 MB), or use an existing verified Turbo model. Keep the cleaner backend on Auto unless testing Gemma.
+2. Open Murmur and grant microphone access.
+3. Enable **Murmur text field access** in Android Accessibility settings.
+4. Allow Murmur to display over other apps.
+5. Choose the recommended TinyASR language pack and download its auxiliaries, or select Whisper in Models. Keep the cleaner backend on Auto unless testing Gemma.
 6. Select the spoken language, focus an editable field in a supported application, and tap the bubble. Tap again to stop recording.
 
 See [Android integration](docs/ANDROID.md) for service behavior and troubleshooting.
@@ -136,7 +149,7 @@ android/app/src/main/
 
 ## Privacy
 
-Network access is used only when the user explicitly downloads a model or opens an external source-code link. Recording, transcription, cleaning, history, and text insertion are entirely local. Android backup is disabled so model files and transcripts are not copied to cloud backup services. Read the full [privacy design](docs/PRIVACY.md).
+Network access is limited to official model catalogs/downloads, enabled GitHub update checks/downloads, and external links. Recording, transcription, cleaning, history, statistics and insertion are local. Android backup is disabled. See [release and privacy details](docs/MURMUR_RELEASES.md).
 
 ## Roadmap
 
@@ -155,4 +168,4 @@ Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and pr
 
 ## License
 
-CleanVoice AI is licensed under the [Apache License 2.0](LICENSE). The vendored `whisper.cpp` source retains its own MIT license and notices; LiteRT-LM is consumed from Google Maven under its published license.
+Murmur is licensed under the [Apache License 2.0](LICENSE). The vendored `whisper.cpp` source retains its own MIT license and notices; LiteRT-LM is consumed from Google Maven under its published license.

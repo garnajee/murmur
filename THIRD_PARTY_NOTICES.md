@@ -1,6 +1,6 @@
 # Third-party notices
 
-CleanVoice AI includes or links the following major third-party components. Their complete dependency license texts are also collected by Flutter and Android build tooling in release artifacts.
+Murmur includes or links the following major third-party components. Their complete dependency license texts are also collected by Flutter and Android build tooling in release artifacts.
 
 ## Inter
 

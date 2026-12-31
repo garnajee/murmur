@@ -1,7 +1,8 @@
+import 'package:cleanvoice_ai/core/i18n.dart';
 import 'package:cleanvoice_ai/core/storage/local_preferences.dart';
 import 'package:cleanvoice_ai/core/theme/app_colors.dart';
 import 'package:cleanvoice_ai/features/models/application/model_manager_controller.dart';
-import 'package:cleanvoice_ai/features/models/domain/model_definition.dart';
+import 'package:cleanvoice_ai/features/models/presentation/tiny_model_picker.dart';
 import 'package:cleanvoice_ai/features/permissions/application/setup_controller.dart';
 import 'package:cleanvoice_ai/features/settings/application/settings_controller.dart';
 import 'package:cleanvoice_ai/shared/presentation/widgets/brand_mark.dart';
@@ -73,8 +74,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                 children: [
                   const BrandMark(size: 34),
                   const SizedBox(width: 11),
-                  Text(
-                    'CleanVoice AI',
+                  MurmurText(
+                    'Murmur',
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const Spacer(),
@@ -85,7 +86,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                           .set(PreferenceKeys.onboardingComplete, true);
                       if (context.mounted) context.go('/home');
                     },
-                    child: const Text('Set up later'),
+                    child: const MurmurText('Set up later'),
                   ),
                 ],
               ),
@@ -127,15 +128,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton(
-                      onPressed: _page == 2 && !canFinish ? null : _continue,
-                      child: Text(
-                        _page == 2 ? 'Start using CleanVoice' : 'Continue',
+                      onPressed: (_page == 1 && !setup.permissionsReady) ||
+                              (_page == 2 && !canFinish)
+                          ? null
+                          : _continue,
+                      child: MurmurText(
+                        _page == 2 ? 'Start using Murmur' : 'Continue',
                       ),
                     ),
                   ),
                   if (_page == 2 && !canFinish) ...[
                     const SizedBox(height: 10),
-                    Text(
+                    MurmurText(
                       'Complete permissions and model downloads, or choose Set up later.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context)
@@ -178,13 +182,13 @@ class _WelcomePage extends StatelessWidget {
             child: const Center(child: BrandMark(size: 72)),
           ),
           const SizedBox(height: 30),
-          Text(
+          MurmurText(
             'Your voice, without\nthe filler.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.displaySmall,
           ),
           const SizedBox(height: 16),
-          Text(
+          MurmurText(
             'Dictate into any Android text field. Speech is transcribed and cleaned entirely on your device.',
             textAlign: TextAlign.center,
             style: Theme.of(context)
@@ -229,12 +233,12 @@ class _PermissionsPage extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          MurmurText(
             'Three permissions.\nOne seamless flow.',
             style: Theme.of(context).textTheme.displaySmall,
           ),
           const SizedBox(height: 12),
-          Text(
+          MurmurText(
             'Each permission is used only for voice typing and can be disabled in Android settings.',
             style: Theme.of(context)
                 .textTheme
@@ -283,29 +287,20 @@ class _ModelsPage extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          MurmurText(
             'Download your\noffline intelligence.',
             style: Theme.of(context).textTheme.displaySmall,
           ),
           const SizedBox(height: 12),
-          Text(
-            'Start with the 488 MB fast model. Downloads are verified with SHA-256 before use. Turbo and Gemma are available later in Models.',
+          MurmurText(
+            'We recommend TinyASR for fast, accurate local dictation. Your device language appears first. Whisper is also available in Models.',
             style: Theme.of(context)
                 .textTheme
                 .bodyLarge
                 ?.copyWith(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 28),
-          for (final definition in [ModelCatalog.whisperSmall]) ...[
-            _SetupModelTile(
-              definition: definition,
-              installed: state.requiredModels[definition.id],
-              progress: state.downloads[definition.id],
-              onDownload: () =>
-                  ref.read(modelManagerProvider.notifier).download(definition),
-            ),
-            const SizedBox(height: 12),
-          ],
+          const TinyModelPicker(),
           const SizedBox(height: 4),
           Row(
             children: [
@@ -316,7 +311,7 @@ class _ModelsPage extends ConsumerWidget {
               ),
               const SizedBox(width: 7),
               Expanded(
-                child: Text(
+                child: MurmurText(
                   'Models stay in private app storage and never receive network access.',
                   style: Theme.of(context)
                       .textTheme
@@ -390,9 +385,12 @@ class _PermissionTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: Theme.of(context).textTheme.titleMedium),
+                    MurmurText(
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     const SizedBox(height: 3),
-                    Text(
+                    MurmurText(
                       description,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
@@ -413,93 +411,4 @@ class _PermissionTile extends StatelessWidget {
       ),
     );
   }
-}
-
-class _SetupModelTile extends StatelessWidget {
-  const _SetupModelTile({
-    required this.definition,
-    required this.installed,
-    required this.progress,
-    required this.onDownload,
-  });
-
-  final ModelDefinition definition;
-  final InstalledModel? installed;
-  final ModelDownloadProgress? progress;
-  final VoidCallback onDownload;
-
-  @override
-  Widget build(BuildContext context) {
-    final ready = installed?.isReady ?? false;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(17),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Icon(
-                  definition.kind == ModelKind.whisper
-                      ? Icons.hearing_rounded
-                      : Icons.auto_awesome_rounded,
-                  color: definition.kind == ModelKind.whisper
-                      ? AppColors.primaryLight
-                      : AppColors.success,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        definition.name,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _formatBytes(definition.expectedBytes),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                if (ready)
-                  const StatusBadge(label: 'Ready', color: AppColors.success)
-                else if (progress == null)
-                  TextButton(
-                    onPressed: onDownload,
-                    child: const Text('Download'),
-                  ),
-              ],
-            ),
-            if (progress != null) ...[
-              const SizedBox(height: 14),
-              LinearProgressIndicator(
-                value: progress!.fraction,
-                minHeight: 5,
-                borderRadius: BorderRadius.circular(99),
-                backgroundColor: AppColors.surfaceHighest,
-              ),
-              const SizedBox(height: 7),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  '${(progress!.fraction * 100).toStringAsFixed(0)}%',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-String _formatBytes(int bytes) {
-  if (bytes >= 1000000000) {
-    return '${(bytes / 1000000000).toStringAsFixed(2)} GB';
-  }
-  if (bytes >= 1000000) return '${(bytes / 1000000).toStringAsFixed(1)} MB';
-  return '$bytes B';
 }

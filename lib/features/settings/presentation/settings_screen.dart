@@ -1,4 +1,5 @@
 import 'package:cleanvoice_ai/core/constants/app_constants.dart';
+import 'package:cleanvoice_ai/core/i18n.dart';
 import 'package:cleanvoice_ai/core/theme/app_colors.dart';
 import 'package:cleanvoice_ai/features/models/presentation/speech_model_selector.dart';
 import 'package:cleanvoice_ai/features/permissions/application/setup_controller.dart';
@@ -166,8 +167,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                 Icons.rule_rounded,
                 color: AppColors.primaryLight,
               ),
-              title: const Text('Strict system prompt'),
-              subtitle: const Text('Temperature 0.0 · Top P 0.1'),
+              title: const MurmurText('Strict system prompt'),
+              subtitle: const MurmurText('Temperature 0.0 · Top P 0.1'),
               children: [
                 Container(
                   width: double.infinity,
@@ -177,7 +178,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColors.outline),
                   ),
-                  child: Text(
+                  child: MurmurText(
                     AppConstants.cleanerSystemPrompt.trim(),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: AppColors.textSecondary,
@@ -212,14 +213,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                     Icons.code_rounded,
                     color: AppColors.textSecondary,
                   ),
-                  title: const Text('Source code'),
+                  title: const MurmurText('Source code'),
                   trailing: const Icon(
                     Icons.open_in_new_rounded,
                     size: 18,
                     color: AppColors.textMuted,
                   ),
                   onTap: () => launchUrl(
-                    Uri.parse('https://github.com/garnajee/flow-local'),
+                    Uri.parse('https://github.com/garnajee/murmur'),
                     mode: LaunchMode.externalApplication,
                   ),
                 ),
@@ -229,12 +230,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                     Icons.article_outlined,
                     color: AppColors.textSecondary,
                   ),
-                  title: const Text('Licenses'),
-                  subtitle: const Text('Apache License 2.0'),
+                  title: const MurmurText('Licenses'),
+                  subtitle: const MurmurText('Apache License 2.0'),
                   onTap: () => showLicensePage(
                     context: context,
-                    applicationName: 'CleanVoice AI',
-                    applicationVersion: '0.3.0',
+                    applicationName: 'Murmur',
+                    applicationVersion: '0.4.0',
                   ),
                 ),
               ],
@@ -242,8 +243,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           ),
           const SizedBox(height: 20),
           Center(
-            child: Text(
-              'CleanVoice AI 0.3.0 · Made for words that stay yours',
+            child: MurmurText(
+              'Murmur 0.4.0',
               style: Theme.of(context)
                   .textTheme
                   .bodySmall
@@ -275,8 +276,8 @@ class _SwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return SwitchListTile(
       secondary: Icon(icon, color: AppColors.textSecondary),
-      title: Text(title),
-      subtitle: Text(subtitle),
+      title: MurmurText(title),
+      subtitle: MurmurText(subtitle),
       value: value,
       onChanged: onChanged,
     );
@@ -304,14 +305,17 @@ class _SelectRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: Icon(icon, color: AppColors.textSecondary),
-      title: Text(title),
-      subtitle: subtitle == null ? null : Text(subtitle!),
+      title: MurmurText(title),
+      subtitle: subtitle == null ? null : MurmurText(subtitle!),
       trailing: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: value,
           borderRadius: BorderRadius.circular(14),
           items: values
-              .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+              .map(
+                (item) =>
+                    DropdownMenuItem(value: item, child: MurmurText(item)),
+              )
               .toList(),
           onChanged: (next) {
             if (next != null) onChanged(next);
@@ -339,7 +343,7 @@ class _PermissionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: Icon(icon, color: AppColors.textSecondary),
-      title: Text(title),
+      title: MurmurText(title),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -371,8 +375,9 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: Icon(icon, color: AppColors.textSecondary),
-      title: Text(title),
-      trailing: Text(value, style: Theme.of(context).textTheme.bodyMedium),
+      title: MurmurText(title),
+      trailing:
+          MurmurText(value, style: Theme.of(context).textTheme.bodyMedium),
     );
   }
 }

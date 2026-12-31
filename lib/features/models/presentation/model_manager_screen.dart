@@ -1,6 +1,8 @@
+import 'package:cleanvoice_ai/core/i18n.dart';
 import 'package:cleanvoice_ai/core/theme/app_colors.dart';
 import 'package:cleanvoice_ai/features/models/application/model_manager_controller.dart';
 import 'package:cleanvoice_ai/features/models/domain/model_definition.dart';
+import 'package:cleanvoice_ai/features/models/presentation/tiny_model_picker.dart';
 import 'package:cleanvoice_ai/shared/presentation/widgets/content_scaffold.dart';
 import 'package:cleanvoice_ai/shared/presentation/widgets/screen_header.dart';
 import 'package:cleanvoice_ai/shared/presentation/widgets/section_title.dart';
@@ -19,13 +21,13 @@ class ModelManagerScreen extends ConsumerWidget {
     ref.listen<ModelManagerState>(modelManagerProvider, (previous, next) {
       if (next.message != null && next.message != previous?.message) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(next.message!)));
+            .showSnackBar(SnackBar(content: MurmurText(next.message!)));
       }
       if (next.error != null && next.error != previous?.error) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: AppColors.error,
-            content: Text(next.error!),
+            content: MurmurText(next.error!),
           ),
         );
       }
@@ -45,6 +47,7 @@ class ModelManagerScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 25),
+          const TinyModelPicker(),
           Container(
             padding: const EdgeInsets.all(17),
             decoration: BoxDecoration(
@@ -65,13 +68,13 @@ class ModelManagerScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      MurmurText(
                         'Stored in private app storage',
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 3),
-                      Text(
-                        'Files are available only to CleanVoice and are never uploaded.',
+                      MurmurText(
+                        'Files are available only to Murmur and are never uploaded.',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
@@ -83,8 +86,7 @@ class ModelManagerScreen extends ConsumerWidget {
           const SizedBox(height: 28),
           const SectionTitle(
             title: 'Local models',
-            caption:
-                'TinyASR pour le français compact, Small et Turbo multilingues. Gemma facultatif.',
+            caption: 'TinyASR first, then Whisper. Gemma is optional.',
           ),
           const SizedBox(height: 12),
           if (state.loading && state.requiredModels.isEmpty)
@@ -95,7 +97,8 @@ class ModelManagerScreen extends ConsumerWidget {
               ),
             )
           else
-            for (final definition in ModelCatalog.builtInModels) ...[
+            for (final definition in ModelCatalog.builtInModels
+                .where((m) => m.kind != ModelKind.tinyasr)) ...[
               _ModelCard(
                 definition: definition,
                 installed: state.requiredModels[definition.id],
@@ -117,11 +120,11 @@ class ModelManagerScreen extends ConsumerWidget {
           SectionTitle(
             title: 'Custom models',
             caption:
-                'TinyASR : fr-de.tzf.gz et silero_vad.onnx.gz. Les autres imports ne deviennent pas des moteurs ASR.',
+                'Import official TinyASR packs or files compatible with an installed runtime.',
             action: TextButton.icon(
               onPressed: state.actionInProgress ? null : controller.importModel,
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Import'),
+              label: const MurmurText('Import'),
             ),
           ),
           const SizedBox(height: 12),
@@ -140,7 +143,7 @@ class ModelManagerScreen extends ConsumerWidget {
               const SizedBox(height: 10),
             ],
           const SizedBox(height: 18),
-          Text(
+          MurmurText(
             'Compatibility is checked by format and file integrity. A custom model must still match the selected runtime and architecture.',
             style: Theme.of(context)
                 .textTheme
@@ -208,12 +211,12 @@ class _ModelCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      MurmurText(
                         definition.name,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      MurmurText(
                         definition.subtitle,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
@@ -266,14 +269,14 @@ class _ModelCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text(
+                  MurmurText(
                     '${(progress!.fraction * 100).toStringAsFixed(0)}%',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
               ),
               const SizedBox(height: 5),
-              Text(
+              MurmurText(
                 '${_formatBytes(progress!.receivedBytes)} of ${_formatBytes(progress!.totalBytes)}',
                 style: Theme.of(context)
                     .textTheme
@@ -289,7 +292,7 @@ class _ModelCard extends StatelessWidget {
                       child: FilledButton.icon(
                         onPressed: disabled ? null : onDownload,
                         icon: const Icon(Icons.download_rounded, size: 19),
-                        label: const Text('Download & verify'),
+                        label: const MurmurText('Download & verify'),
                       ),
                     )
                   else if (invalid)
@@ -297,7 +300,7 @@ class _ModelCard extends StatelessWidget {
                       child: FilledButton.icon(
                         onPressed: disabled ? null : onVerify,
                         icon: const Icon(Icons.verified_outlined, size: 19),
-                        label: const Text('Verify file'),
+                        label: const MurmurText('Verify file'),
                       ),
                     )
                   else
@@ -305,7 +308,7 @@ class _ModelCard extends StatelessWidget {
                       child: OutlinedButton.icon(
                         onPressed: disabled ? null : onVerify,
                         icon: const Icon(Icons.shield_outlined, size: 19),
-                        label: const Text('Verify again'),
+                        label: const MurmurText('Verify again'),
                       ),
                     ),
                   if (installed != null && installed!.bytes > 0) ...[
@@ -321,7 +324,7 @@ class _ModelCard extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 12),
-            Text(
+            MurmurText(
               'SHA-256  ${definition.sha256.substring(0, 12)}…${definition.sha256.substring(56)}',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: AppColors.textMuted,
@@ -351,7 +354,8 @@ class _Meta extends StatelessWidget {
           Icon(icon, size: 15, color: AppColors.textMuted),
           const SizedBox(width: 5),
           Flexible(
-            child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+            child:
+                MurmurText(label, style: Theme.of(context).textTheme.bodySmall),
           ),
         ],
       ),
@@ -382,8 +386,12 @@ class _CustomModelCard extends StatelessWidget {
             color: AppColors.primaryLight,
           ),
         ),
-        title: Text(model.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('${_formatBytes(model.bytes)} · SHA-256 saved'),
+        title: MurmurText(
+          model.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: MurmurText('${_formatBytes(model.bytes)} · SHA-256 saved'),
         trailing: IconButton(
           tooltip: 'Delete model',
           onPressed: onDelete,
@@ -420,12 +428,12 @@ class _EmptyCustomModels extends StatelessWidget {
             color: AppColors.textMuted,
           ),
           const SizedBox(height: 10),
-          Text(
+          MurmurText(
             'No custom models',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 4),
-          Text(
+          MurmurText(
             'Bring a compatible local model file.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -433,7 +441,7 @@ class _EmptyCustomModels extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onImport,
             icon: const Icon(Icons.file_open_outlined, size: 18),
-            label: const Text('Choose file'),
+            label: const MurmurText('Choose file'),
           ),
         ],
       ),
@@ -445,19 +453,19 @@ Future<bool> _confirmDelete(BuildContext context, String name) async {
   return await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Delete model?'),
-          content: Text(
+          title: const MurmurText('Delete model?'),
+          content: MurmurText(
             '$name will be removed from this device. You can download or import it again later.',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: const MurmurText('Cancel'),
             ),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppColors.error),
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Delete'),
+              child: const MurmurText('Delete'),
             ),
           ],
         ),

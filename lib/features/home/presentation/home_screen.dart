@@ -1,5 +1,7 @@
 import 'package:cleanvoice_ai/core/database/app_database.dart';
+import 'package:cleanvoice_ai/core/i18n.dart';
 import 'package:cleanvoice_ai/core/theme/app_colors.dart';
+import 'package:cleanvoice_ai/features/home/presentation/local_status_cards.dart';
 import 'package:cleanvoice_ai/features/models/application/model_manager_controller.dart';
 import 'package:cleanvoice_ai/features/permissions/application/setup_controller.dart';
 import 'package:cleanvoice_ai/features/playground/application/playground_controller.dart';
@@ -56,7 +58,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ScreenHeader(
-            title: 'CleanVoice AI',
+            title: 'Murmur',
             subtitle: 'Private voice typing, on device',
             trailing: StatusBadge(
               label: ready ? 'Ready' : 'Setup needed',
@@ -66,10 +68,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           ),
           const SizedBox(height: 28),
           _VoiceHero(ready: ready),
+          const SizedBox(height: 16),
+          const LocalStatsCard(),
+          const AppUpdateCard(),
           const SizedBox(height: 28),
           const SectionTitle(
             title: 'System check',
-            caption: 'Everything CleanVoice needs to work globally',
+            caption: 'Everything Murmur needs to work globally',
           ),
           const SizedBox(height: 12),
           Card(
@@ -112,7 +117,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             caption: 'Stored only on this device',
             action: TextButton(
               onPressed: () => context.go('/playground'),
-              child: const Text('Open playground'),
+              child: const MurmurText('Open playground'),
             ),
           ),
           const SizedBox(height: 12),
@@ -164,12 +169,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        MurmurText(
                           'Private by architecture',
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 5),
-                        Text(
+                        MurmurText(
                           'Audio and transcripts stay on this device. There are no cloud APIs, accounts, or analytics.',
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
@@ -203,7 +208,7 @@ class _EmptyHistory extends StatelessWidget {
         children: [
           const Icon(Icons.history_rounded, color: AppColors.textMuted),
           const SizedBox(width: 12),
-          Text(
+          MurmurText(
             'Your playground tests will appear here.',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
@@ -244,13 +249,14 @@ class _HistoryRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                MurmurText(
                   item.cleanedText,
+                  translate: false,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 3),
-                Text(
+                MurmurText(
                   removed ? 'Fillers removed' : 'No change needed',
                   style: Theme.of(context)
                       .textTheme
@@ -294,7 +300,7 @@ class _VoiceHero extends StatelessWidget {
             onTap: () => context.go('/playground'),
           ),
           const SizedBox(height: 8),
-          Text(
+          MurmurText(
             ready
                 ? 'Tap the bubble and start speaking'
                 : 'Complete setup to begin',
@@ -302,7 +308,7 @@ class _VoiceHero extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 7),
-          Text(
+          MurmurText(
             ready
                 ? 'It appears automatically beside any editable field.'
                 : 'Permissions and both local models are required.',
@@ -313,7 +319,7 @@ class _VoiceHero extends StatelessWidget {
           FilledButton.tonalIcon(
             onPressed: () => context.go(ready ? '/playground' : '/models'),
             icon: Icon(ready ? Icons.mic_rounded : Icons.build_outlined),
-            label: Text(ready ? 'Open playground' : 'Finish setup'),
+            label: MurmurText(ready ? 'Open playground' : 'Finish setup'),
           ),
         ],
       ),
@@ -348,12 +354,12 @@ class _CheckRow extends StatelessWidget {
             Icon(icon, color: AppColors.textSecondary, size: 21),
             const SizedBox(width: 13),
             Expanded(
-              child: Text(
+              child: MurmurText(
                 label,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
-            Text(
+            MurmurText(
               value,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: ready ? AppColors.success : AppColors.warning,
@@ -413,7 +419,7 @@ class _PipelineCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    MurmurText(
                       steps[index].$2,
                       style: Theme.of(context)
                           .textTheme
