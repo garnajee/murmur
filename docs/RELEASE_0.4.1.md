@@ -12,6 +12,7 @@ Android installs it as a separate app, so you can keep the previous installation
 - Configured the dedicated release keystore and all required GitHub Actions signing secrets.
 - Added package and certificate verification before publishing, preventing releases with an unexpected identity or signing key.
 - Fixed Android SDK setup by removing the obsolete `tools` package from CI installation.
+- Updated certificate checking for current Android build-tools signer labels while retaining the pinned SHA-256 certificate.
 - Fixed release automation to use version-specific English notes from the repository.
 - Updated the app version and documented the one-time signing migration.
 
