@@ -93,8 +93,11 @@ jobs:
           flutter build apk --release
           cp build/app/outputs/flutter-apk/app-release.apk Murmur.apk
           sha256sum Murmur.apk > Murmur.apk.sha256
-      - name: Verify official release certificate
+      - name: Verify official package and release certificate
         run: |
+          aapt=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
+          "$aapt" dump badging Murmur.apk > "$RUNNER_TEMP/murmur-package.txt"
+          grep -F "package: name='dev.murmur.ai'" "$RUNNER_TEMP/murmur-package.txt"
           apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
           "$apksigner" verify --print-certs Murmur.apk > "$RUNNER_TEMP/murmur-certificate.txt"
           grep -F 'Signer #1 certificate SHA-256 digest: f86afc0cabc9d412808f8211f6d486e81d7499de4a523e4ee8fadfed6f81bac0' "$RUNNER_TEMP/murmur-certificate.txt"

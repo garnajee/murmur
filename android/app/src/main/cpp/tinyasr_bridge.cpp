@@ -13,7 +13,7 @@ static tinyasr_models *models = nullptr;
 static std::string loaded;
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_dev_cleanvoice_cleanvoice_1ai_inference_TinyAsrEngine_transcribeNative(
+Java_dev_murmur_ai_inference_TinyAsrEngine_transcribeNative(
     JNIEnv *env, jobject, jstring modelPath, jstring vadPath, jstring lidPath, jfloatArray audio, jstring language) {
     std::lock_guard<std::mutex> guard(mutex);
     auto string = [env](jstring value) {

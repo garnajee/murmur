@@ -2,14 +2,15 @@
 
 ## Installation notice
 
-This release introduces a dedicated official signing key, separate from the local development key used by 0.4.0. Android cannot install this APK over an app signed with the previous key.
+This release introduces the Android package **`dev.murmur.ai`** and a dedicated official signing key, separate from the package and development key used by 0.4.0.
 
-Save any text you need, uninstall the previous app, and install `Murmur.apk` from this release. Uninstalling deletes local models, history, settings and counters; download your models again after installation. Future official releases will keep this new signing key and support updates in place.
+Android installs it as a separate app, so you can keep the previous installation while saving any needed text. Models, history, settings and counters are not transferred automatically. Install `Murmur.apk`, grant permissions and download your models in the new app. Remove the old app only when ready: uninstalling deletes its private data. Future official releases will keep the new package and signing key and support updates in place.
 
 ## Changes
 
+- Renamed the Android package, Kotlin namespace, native JNI entry points and platform channels to `dev.murmur.ai`.
 - Configured the dedicated release keystore and all required GitHub Actions signing secrets.
-- Added certificate verification before publishing, preventing releases signed with an unexpected key.
+- Added package and certificate verification before publishing, preventing releases with an unexpected identity or signing key.
 - Fixed Android SDK setup by removing the obsolete `tools` package from CI installation.
 - Fixed release automation to use version-specific English notes from the repository.
 - Updated the app version and documented the one-time signing migration.

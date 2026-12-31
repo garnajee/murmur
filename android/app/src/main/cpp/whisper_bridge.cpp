@@ -46,7 +46,7 @@ whisper_context *load_context(const std::string &model_path) {
 }  // namespace
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_dev_cleanvoice_cleanvoice_1ai_inference_WhisperEngine_transcribeNative(
+Java_dev_murmur_ai_inference_WhisperEngine_transcribeNative(
     JNIEnv *env,
     jobject,
     jstring model_path_value,
@@ -113,7 +113,7 @@ Java_dev_cleanvoice_cleanvoice_1ai_inference_WhisperEngine_transcribeNative(
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_dev_cleanvoice_cleanvoice_1ai_inference_WhisperEngine_prepareNative(
+Java_dev_murmur_ai_inference_WhisperEngine_prepareNative(
     JNIEnv *env,
     jobject,
     jstring model_path_value) {

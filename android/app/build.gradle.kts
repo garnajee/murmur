@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.cleanvoice.cleanvoice_ai"
+    namespace = "dev.murmur.ai"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.cleanvoice.cleanvoice_ai"
+        applicationId = "dev.murmur.ai"
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION

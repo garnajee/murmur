@@ -6,5 +6,5 @@
     android:canRetrieveWindowContent="true"
     android:description="@string/accessibility_service_description"
     android:notificationTimeout="80"
-    android:settingsActivity="dev.cleanvoice.cleanvoice_ai.MainActivity" />
+    android:settingsActivity="dev.murmur.ai.MainActivity" />
 

@@ -14,4 +14,4 @@ Validation: 47 Flutter tests, 34 Android JVM tests, static analysis and Android 
 
 In-app updates require public GitHub releases. GitHub Actions requires the signing secrets documented in `docs/MURMUR_RELEASES.md`.
 
-**Migration notice:** official releases starting with 0.4.1 use a new dedicated signing key. Upgrading from this version requires uninstalling it first, which deletes private app data. Save needed text before uninstalling. Later official updates keep the same release key.
+**Migration notice:** official releases starting with 0.4.1 use the new package `dev.murmur.ai` and a dedicated signing key. Android installs it as a separate app; private data is not transferred automatically. Keep this installation until you have saved any needed text, then remove it when ready. Uninstalling deletes its private data. Later official updates keep the new package and release key.

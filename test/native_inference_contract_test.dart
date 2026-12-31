@@ -8,7 +8,7 @@ void main() {
       'android/app/src/main/cpp/whisper_options.h',
     ).readAsStringSync();
     final gemmaCleaner = File(
-      'android/app/src/main/kotlin/dev/cleanvoice/cleanvoice_ai/inference/'
+      'android/app/src/main/kotlin/dev/murmur/ai/inference/'
       'GemmaCleaner.kt',
     ).readAsStringSync();
     final playground = File(

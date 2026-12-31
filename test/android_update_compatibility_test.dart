@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('Android in-place update compatibility', () {
+  group('Murmur Android release identity and storage', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();
     final runtime = File(
-      'android/app/src/main/kotlin/dev/cleanvoice/cleanvoice_ai/platform/'
+      'android/app/src/main/kotlin/dev/murmur/ai/platform/'
       'NativeRuntime.kt',
     ).readAsStringSync();
     final repository = File(
@@ -24,19 +24,44 @@ void main() {
       ).firstMatch(pubspec);
 
       expect(match, isNotNull);
-      // Installed 0.2.1 builds use versionCode 3; subsequent fixes must update
-      // in place without changing the package or deleting downloaded models.
-      expect(int.parse(match!.group(2)!), greaterThan(3));
+      // 0.4.1 establishes the new Murmur identity; later releases must advance it.
+      expect(int.parse(match!.group(2)!), greaterThan(6));
       expect(gradle, contains('versionCode = flutter.versionCode'));
       expect(gradle, contains('versionName = flutter.versionName'));
     });
 
-    test('the installed Android application identity stays unchanged', () {
+    test('official releases use the stable Murmur application identity', () {
       expect(
         gradle,
-        contains('applicationId = "dev.cleanvoice.cleanvoice_ai"'),
+        contains('applicationId = "dev.murmur.ai"'),
       );
-      expect(gradle, contains('namespace = "dev.cleanvoice.cleanvoice_ai"'));
+      expect(gradle, contains('namespace = "dev.murmur.ai"'));
+    });
+
+    test('Kotlin external methods resolve to matching JNI entry points', () {
+      for (final (engine, bridge) in [
+        ('WhisperEngine', 'whisper_bridge.cpp'),
+        ('TinyAsrEngine', 'tinyasr_bridge.cpp'),
+      ]) {
+        final kotlin = File(
+          'android/app/src/main/kotlin/dev/murmur/ai/inference/$engine.kt',
+        ).readAsStringSync();
+        final native = File(
+          'android/app/src/main/cpp/$bridge',
+        ).readAsStringSync();
+        final package = RegExp(r'^package (\S+)').firstMatch(kotlin)!.group(1)!;
+        final methods = RegExp(r'external fun (\w+)').allMatches(kotlin);
+        expect(methods, isNotEmpty);
+        for (final method in methods) {
+          final symbol = 'Java_${package.replaceAll('.', '_')}'
+              '_${engine}_${method.group(1)}(';
+          expect(
+            native,
+            contains(symbol),
+            reason: 'Missing JNI symbol $symbol',
+          );
+        }
+      }
     });
 
     test('canonical model storage remains under private filesDir/models', () {

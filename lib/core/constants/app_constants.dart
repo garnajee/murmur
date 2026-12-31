@@ -1,7 +1,7 @@
 abstract final class AppConstants {
   static const appName = 'Murmur';
-  static const methodChannel = 'dev.cleanvoice.ai/methods';
-  static const eventChannel = 'dev.cleanvoice.ai/events';
+  static const methodChannel = 'dev.murmur.ai/methods';
+  static const eventChannel = 'dev.murmur.ai/events';
 
   static const cleanerSystemPrompt = '''
 You are a speech disfluency remover.

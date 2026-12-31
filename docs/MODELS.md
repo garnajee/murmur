@@ -48,7 +48,7 @@ Deletion removes the model, its digest sidecar, and any matching partial downloa
 
 The canonical models live in Android's private `filesDir/models` directory.
 Installing a newer APK over the existing application preserves this directory,
-provided that the APK keeps the package ID `dev.cleanvoice.cleanvoice_ai` and is
+provided that the APK keeps the package ID `dev.murmur.ai` and is
 signed with the same signing key. The update must also retain the canonical
 subdirectories and filenames shown above.
 
@@ -57,6 +57,11 @@ update: either action removes the downloaded weights. For a local debug update,
 build with the same Android debug keystore and use `adb install -r` (or open the
 new APK normally and choose Update). A build signed by a different key cannot be
 installed over the existing application.
+
+Version 0.4.1 changes both the package and official signing key. Android installs
+it separately from 0.4.0; models and other private data are not transferred.
+Download models in the new app and keep the old installation until any needed
+text has been saved. Removing the old app deletes its private model directory.
 
 `test/android_update_compatibility_test.dart` locks the package identity,
 private model root, canonical filenames, checksums, and monotonically increasing

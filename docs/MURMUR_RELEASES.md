@@ -2,11 +2,10 @@
 
 ## Android identity and signing
 
-The visible app name is Murmur. The Android package remains
-`dev.cleanvoice.cleanvoice_ai`: changing it would create another application
-and lose access to existing private models, settings and history. Starting with
-0.4.1, official releases use a dedicated signing key, separate from the local
-development key. No signing material belongs in Git.
+The visible app name is Murmur. Starting with 0.4.1, its Android package is
+`dev.murmur.ai` and official releases use a dedicated signing key, separate
+from the local development key. Keep both identity and signing key stable
+for future updates. No signing material belongs in Git.
 
 GitHub Actions needs these repository secrets:
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
@@ -22,11 +21,12 @@ CI verifies it before uploading release assets. The private local backup is in
 the ignored `.signing/` directory; back up its keystore and password securely.
 Never commit that directory, print its contents in logs, or replace this key.
 
-**One-time migration:** version 0.4.0 and local development builds use a
-different certificate. Android cannot install 0.4.1 over those installations.
-Save any text you need, uninstall the old app, and install the official APK.
-Uninstalling deletes private models, history, settings and counters. Download
-models again after installation. Subsequent official updates retain app data.
+**One-time migration:** version 0.4.0 uses a different package and certificate.
+Android installs 0.4.1 as a separate app, so you can keep the old installation
+while saving any needed text. Private models, history, settings and counters
+are not transferred. Grant permissions and download models in the new app.
+Uninstall the old app only when ready: doing so deletes its private data.
+Subsequent official updates retain the new app's data.
 
 `.github/workflows/release-android.yml` reacts to changes to `pubspec.yaml`
 on main, and builds only if its version line changed. README-only commits
