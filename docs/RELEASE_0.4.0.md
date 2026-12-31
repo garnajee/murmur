@@ -1,20 +1,17 @@
 # Murmur 0.4.0
 
-- Nouveau nom : Murmur ; identité Android et certificat conservés pour une mise à jour sans perte de données.
-- Catalogue TinyASR officiel par langue, langue de l’appareil recommandée en premier ; alternatives Whisper disponibles.
-- Premier démarrage guidé : autorisations Android puis téléchargement vérifié du modèle et de ses compléments.
-- Auto-detect TinyASR corrigé avec TinyLID, intégralement sur l’appareil et parmi les langues du pack installé.
-- Interface française sur les appareils configurés en français, anglaise sur les autres.
-- Compteurs locaux de mots et de mots/minute, réinitialisables, sans transmission réseau.
-- Bulle flottante retirable par glissement vers la croix en bas de l’écran, pour le champ courant.
-- Mises à jour depuis les releases GitHub officielles : téléchargement interne, vérification SHA-256 et certificat, installation confirmée par Android et nettoyage de l’APK après mise à jour.
-- Workflow de publication APK sur changement de version uniquement ; pas de build pour une modification de README.
+- Renamed the app to Murmur, retaining the Android package and the existing development certificate for this release.
+- Added the official TinyASR language catalog, recommending the device language first, with Whisper alternatives.
+- Added guided first-run setup for Android permissions and verified model downloads.
+- Fixed TinyASR auto-detect with on-device TinyLID, among the languages supported by the installed pack.
+- Added French UI for French device locales and English UI otherwise.
+- Added resettable local word and words-per-minute counters; no statistics are uploaded.
+- Added a bottom removal target when dragging the floating bubble, hiding it for the current text field.
+- Added official GitHub update downloads with SHA-256 and signing checks, Android-confirmed installation, and APK cleanup after updating.
+- Added APK release automation on version changes; README-only changes do not trigger builds.
 
-Validation : 47 tests Flutter, 34 tests JVM Android, analyse statique et lint.
-Le moteur et TinyLID ont été testés sur un échantillon vocal français local.
-Les parcours d’installation Android et de glissement restent à vérifier sur
-un téléphone physique ; aucun appareil n’était connecté lors de cette validation.
+Validation: 47 Flutter tests, 34 Android JVM tests, static analysis and Android lint passed. The native engine and TinyLID were tested with a local French speech sample. Installation and bubble-drag gestures still need validation on a physical Android device; none was connected during testing.
 
-Les mises à jour dans l’application nécessitent un dépôt et des releases publics.
-La signature des futures builds GitHub Actions nécessite les secrets de signature
-documentés dans `docs/MURMUR_RELEASES.md`.
+In-app updates require public GitHub releases. GitHub Actions requires the signing secrets documented in `docs/MURMUR_RELEASES.md`.
+
+**Migration notice:** official releases starting with 0.4.1 use a new dedicated signing key. Upgrading from this version requires uninstalling it first, which deletes private app data. Save needed text before uninstalling. Later official updates keep the same release key.

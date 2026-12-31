@@ -25,6 +25,7 @@ models/custom/*
 .DS_Store
 *.keystore
 *.jks
+.signing/
 *.apk
 graphify-out/
 models/tinyasr/*

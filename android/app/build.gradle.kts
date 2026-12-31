@@ -64,8 +64,8 @@ android {
         }
     }
 
-    // Keep the installed certificate: CI receives the same keystore through
-    // GitHub encrypted secrets, never through source control.
+    // Official releases use a dedicated, stable key supplied by GitHub secrets.
+    // Local builds retain their development signer; keep private keys out of Git.
     val signingStore = System.getenv("MURMUR_KEYSTORE")
     if (!signingStore.isNullOrBlank()) {
         signingConfigs.create("murmurRelease") {

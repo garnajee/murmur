@@ -120,6 +120,11 @@ Keep the same signing key and do not uninstall the app or clear its storage. The
 `filesDir/models` layout are intentionally stable across updates; see [Model
 management](docs/MODELS.md#in-place-application-updates).
 
+Official releases from **0.4.1** use a dedicated signing key. Moving from 0.4.0
+or a local development build requires uninstalling the old app once, which
+deletes its private data. Save needed text first. Later official releases can
+update in place. See [signing and migration](docs/MURMUR_RELEASES.md).
+
 ## Android setup
 
 1. Install the application on a physical Android device.

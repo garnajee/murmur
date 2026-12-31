@@ -4,33 +4,42 @@
 
 The visible app name is Murmur. The Android package remains
 `dev.cleanvoice.cleanvoice_ai`: changing it would create another application
-and lose access to existing private models, settings and history. The existing
-signing certificate must also be retained. No signing material belongs in Git.
+and lose access to existing private models, settings and history. Starting with
+0.4.1, official releases use a dedicated signing key, separate from the local
+development key. No signing material belongs in Git.
 
 GitHub Actions needs these repository secrets:
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
-and `ANDROID_KEY_PASSWORD`. Use the keystore corresponding to the installed
-certificate. CI refuses to substitute a newly generated debug certificate.
+and `ANDROID_KEY_PASSWORD`. Preserve this release keystore for all future
+updates. CI refuses to substitute a debug certificate or another release key.
 
 Making the repository public does not create these secrets. Configure them in
 Settings → Secrets and variables → Actions. All four are required, and the
 workflow reports each missing name before starting any expensive compilation.
-The current installation uses certificate SHA-256
-`80cbace225ce47840dd0e871834173d54b3383bd9b7adefe58d5724f45401132`;
-CI verifies that the built APK retains it before uploading release assets.
-Replacing the keystore with a fresh one prevents updates to existing installs.
+The official certificate from 0.4.1 has SHA-256
+`f86afc0cabc9d412808f8211f6d486e81d7499de4a523e4ee8fadfed6f81bac0`;
+CI verifies it before uploading release assets. The private local backup is in
+the ignored `.signing/` directory; back up its keystore and password securely.
+Never commit that directory, print its contents in logs, or replace this key.
+
+**One-time migration:** version 0.4.0 and local development builds use a
+different certificate. Android cannot install 0.4.1 over those installations.
+Save any text you need, uninstall the old app, and install the official APK.
+Uninstalling deletes private models, history, settings and counters. Download
+models again after installation. Subsequent official updates retain app data.
 
 `.github/workflows/release-android.yml` reacts to changes to `pubspec.yaml`
 on main, and builds only if its version line changed. README-only commits
 do not start the workflow. A manual dispatch is also available.
 Each new `major.minor.patch+buildNumber` must increase the Android build
 number. The workflow publishes `Murmur.apk` and its SHA-256 to a GitHub release.
+Write English release notes in `docs/RELEASE_<version>.md`; CI uses that file
+for the release body, falling back to GitHub-generated notes if absent.
 
 ## In-app updates
 
-Updates use only public releases from `garnajee/murmur`. Until the repository
-is public, unauthenticated update checks return GitHub 404. No access token
-is included in the application. Checks run on opening/resuming the Home page,
+Updates use only public releases from the public `garnajee/murmur` repository.
+No access token is included in the application. Checks run on opening/resuming the Home page,
 at most every six hours unless explicitly requested. Downloading is automatic
 by default and can be disabled. It runs while the app is open; this version
 does not schedule background workers when the app is closed.
