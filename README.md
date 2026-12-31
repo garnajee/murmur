@@ -4,6 +4,217 @@
 
 Murmur is a Flutter application for private voice typing anywhere on Android. It records 16 kHz PCM audio, transcribes it locally with TinyASR or Whisper, removes only permitted hesitation sounds with a strict local cleaner, and inserts the result into the focused text field.
 
+[Download the official APK / Télécharger l’APK officiel](https://github.com/garnajee/murmur/releases/latest)
+
+## Sommaire
+
+- [Installation Android et autorisations (français)](#android-installation)
+  - [Installer l’APK officiel et gérer le blocage Play Protect](#install-apk)
+  - [Débloquer les paramètres restreints sur Samsung](#restricted-settings)
+  - [Activer le service d’accessibilité, sans configurer de raccourci](#accessibility-service)
+  - [Terminer la configuration et télécharger le modèle](#finish-setup)
+  - [Installation via ADB : script pour macOS, Linux et Windows](#adb-installation)
+  - [Dépannage de l’installation](#installation-troubleshooting)
+- [Murmur 0.4](#murmur-04)
+- [Features](#features)
+- [How it works](#how-it-works)
+- [Device requirements](#device-requirements)
+- [Models](#models)
+- [Build](#build)
+- [Architecture](#architecture)
+- [Privacy](#privacy)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License](#license)
+
+<a id="android-installation"></a>
+
+## Installation Android et autorisations
+
+Murmur s’installe depuis GitHub, sans compte ni publication sur le Play Store.
+Sa bulle utilise l’accessibilité pour détecter le champ actif et y insérer votre
+dictée. Android protège cet accès avec plusieurs confirmations distinctes.
+Les libellés varient selon Android et One UI ; les étapes ci-dessous reprennent
+le parcours rencontré sur Samsung Galaxy S21 Ultra et S25.
+
+Depuis **0.4.1**, le package officiel est **`dev.murmur.ai`**. Une installation
+antérieure à ce changement reste une application séparée : ses modèles,
+réglages et transcriptions ne sont pas transférés. Gardez-la tant que vous avez
+besoin de récupérer vos textes. Les versions officielles suivantes se mettent
+à jour en conservant les données, avec la même signature.
+
+<a id="install-apk"></a>
+
+### Installer l’APK officiel et gérer le blocage Play Protect
+
+1. Sur le téléphone, ouvrez les [releases officielles](https://github.com/garnajee/murmur/releases/latest) et téléchargez **`Murmur.apk`** dans les fichiers de la release.
+2. Ouvrez l’APK. Si Android le demande, autorisez **cette source** à installer des applications : votre navigateur ou votre gestionnaire de fichiers.
+3. Si Play Protect affiche **« Appli bloquée pour protéger votre appareil »**, vous pouvez essayer la [méthode ADB](#adb-installation). Pour poursuivre directement sur le téléphone, ouvrez **Play Store → photo de profil → Play Protect → ⚙️ → Analyser les applications avec Play Protect**, puis désactivez temporairement cette option.
+4. Revenez au fichier **`Murmur.apk`** et relancez son installation.
+5. Réactivez Play Protect après l’installation. Une analyse ultérieure peut encore signaler l’application ; cette procédure ne garantit pas la levée définitive du blocage.
+
+La désactivation temporaire réduit la protection du téléphone. Utilisez
+uniquement l’APK du dépôt officiel. Une signature valide garantit l’identité
+du signataire, sans constituer une approbation par Google.
+Voir les [explications de Google sur Play Protect](https://support.google.com/android/answer/2812853?hl=fr).
+
+Vous pouvez ensuite débloquer les paramètres avant d’ouvrir Murmur. Si le menu
+de déblocage manque, passez d’abord par la tentative d’activation décrite
+ci-dessous. Avoir déjà lancé l’application ne nécessite pas de la réinstaller.
+
+<a id="restricted-settings"></a>
+
+### Débloquer les paramètres restreints sur Samsung
+
+1. Ouvrez **Paramètres → Applications → Murmur**. Autre accès : appui long sur l’icône Murmur, puis **ⓘ Informations sur l’application**.
+2. Sur **la fiche de Murmur**, touchez **⋮**, en haut à droite. Il s’agit du menu propre à l’application, pas du menu de la liste de toutes les applications.
+3. Choisissez **Autoriser les paramètres restreints** (*Allow restricted settings*).
+4. Confirmez avec le code de déverrouillage ou l’empreinte si demandé.
+
+**Si les trois points ou l’option n’apparaissent pas :** ouvrez
+**Paramètres → Accessibilité → Applications installées → Murmur — accès aux
+champs de texte**, puis essayez d’activer le service. Fermez le message
+**« Paramètre restreint »** avec **OK** et rouvrez la fiche
+**Paramètres → Applications → Murmur**. Sur certaines versions de One UI,
+le menu apparaît après cette première tentative.
+
+Cette autorisation enlève un verrou ; elle n’active pas encore le service.
+Voir la [procédure Android pour les paramètres restreints](https://support.google.com/android/answer/12623953?hl=fr).
+
+<a id="accessibility-service"></a>
+
+### Activer le service d’accessibilité, sans configurer de raccourci
+
+1. Ouvrez **Paramètres → Accessibilité → Applications installées** (*Installed apps*).
+2. Sélectionnez **Murmur — accès aux champs de texte** (*Murmur text field access*).
+3. Activez **l’interrupteur principal du service**, puis confirmez l’avertissement Android. Le service doit ensuite être indiqué **Activé**.
+4. Revenez dans Murmur : son écran d’autorisations doit reconnaître l’activation.
+
+**Si le titre de l’écran est « Raccourci vers Murmur »**, vous êtes dans un
+réglage facultatif. Revenez d’un écran pour retrouver l’interrupteur du service.
+Vous pouvez laisser **le raccourci désactivé** : aucune combinaison des boutons
+de volume, touche latérale ou touche Accessibilité n’est nécessaire à la bulle.
+Laissez également les autres services, comme Bitwarden ou TalkBack, inchangés.
+
+L’accessibilité permet techniquement de lire le contenu affiché et d’interagir
+avec les champs. Murmur l’utilise pour détecter l’éditeur et insérer le texte ;
+activez uniquement le service Murmur dont vous avez choisi d’installer l’APK.
+
+<a id="finish-setup"></a>
+
+### Terminer la configuration et télécharger le modèle
+
+Ouvrez Murmur et suivez son assistant. Accordez les accès correspondant aux
+fonctions que vous utilisez :
+
+| Accès | Utilité |
+| --- | --- |
+| **Microphone** | Enregistrer votre dictée. |
+| **Apparition par-dessus / Afficher par-dessus les autres applications** | Afficher la bulle flottante. |
+| **Murmur — accès aux champs de texte** | Détecter le champ et insérer la transcription depuis la bulle. |
+| **Notifications**, si proposées | Afficher l’état de l’enregistrement et les commandes associées. |
+| **Installer des applications inconnues**, lors d’une mise à jour | Permettre l’installation d’un APK officiel téléchargé par Murmur, avec confirmation Android. |
+
+Choisissez ensuite le pack **TinyASR** recommandé pour la langue de l’appareil
+et téléchargez ses compléments. Pour le français, choisissez le pack français
+proposé dans le catalogue. Le téléchargement nécessite Internet ; la dictée
+et ses statistiques fonctionnent ensuite localement. Gardez le nettoyage sur
+**Auto** pour commencer.
+
+Pour tester, ouvrez un champ de texte dans une autre application, touchez la
+bulle pour enregistrer, puis touchez-la à nouveau pour terminer. Le Playground
+permet également de tester la transcription dans Murmur.
+
+<a id="adb-installation"></a>
+
+### Installation via ADB : script pour macOS, Linux et Windows
+
+ADB installe l’application depuis un ordinateur et peut éviter certaines
+difficultés du parcours navigateur/gestionnaire de fichiers. Les contrôles
+du téléphone, de Play Protect et les confirmations d’accessibilité peuvent
+toutefois rester nécessaires. Le script ne désactive aucune protection et
+n’active pas automatiquement l’accessibilité.
+
+**Préparation, une fois :**
+
+1. Installez **Python 3.9 ou plus récent** et les [Android SDK Platform-Tools officiels](https://developer.android.com/tools/releases/platform-tools). Aucun paquet Python supplémentaire, Flutter ou compte GitHub n’est nécessaire.
+2. Sur Samsung, ouvrez **Paramètres → À propos du téléphone → Informations sur le logiciel**, puis touchez **Numéro de version** sept fois pour afficher les options de développement. Confirmez votre code si demandé.
+3. Dans **Paramètres → Options de développement**, activez **Débogage USB**.
+4. Branchez le téléphone avec un câble USB de données, déverrouillez-le et acceptez **Autoriser le débogage USB** pour votre ordinateur.
+5. [Téléchargez les sources du dépôt](https://github.com/garnajee/murmur/archive/refs/heads/main.zip), extrayez-les et ouvrez un terminal à la racine du dossier, ou utilisez votre clone existant.
+
+Sur **macOS ou Linux** :
+
+```bash
+python3 scripts/install-adb.py
+```
+
+Sur **Windows**, dans PowerShell :
+
+```powershell
+py -3 scripts/install-adb.py
+```
+
+Le script trouve ADB dans le `PATH` ou aux emplacements habituels du SDK,
+vérifie la connexion du téléphone, télécharge **`Murmur.apk`** et sa somme
+**SHA-256** depuis la dernière release officielle, contrôle le téléchargement,
+puis exécute **`adb install -r`**. Il ouvre ensuite Murmur et supprime ses
+fichiers téléchargés temporaires, y compris si l’installation échoue.
+Il conserve les données lors d’une mise à jour compatible et ne désinstalle
+jamais automatiquement une application.
+
+Exemples pour adapter l’installation :
+
+```bash
+# Ouvrir directement la fiche Murmur pour débloquer les paramètres restreints
+python3 scripts/install-adb.py --open-settings
+
+# Choisir explicitement le S21 ou le S25 lorsque plusieurs appareils sont branchés
+adb devices -l
+python3 scripts/install-adb.py --serial SERIAL_DU_TELEPHONE
+
+# Utiliser une version précise ou indiquer où se trouve ADB
+python3 scripts/install-adb.py --version v0.4.1
+python3 scripts/install-adb.py --adb "$HOME/Library/Android/sdk/platform-tools/adb"
+
+# Installer sans ouvrir l’application, ou afficher toutes les options
+python3 scripts/install-adb.py --no-launch
+python3 scripts/install-adb.py --help
+```
+
+Sous Windows, remplacez `python3` par `py -3` dans ces exemples. Vous pouvez
+aussi fournir le chemin de `adb.exe` avec `--adb`.
+
+Les tests du script s’exécutent sans téléphone et sans téléchargement réel :
+
+```bash
+python3 -m unittest discover -s scripts/tests -p 'test_install_adb.py'
+```
+
+Après l’installation, terminez les étapes [paramètres restreints](#restricted-settings),
+[accessibilité](#accessibility-service) et [configuration](#finish-setup) si elles
+sont encore demandées. Vous pouvez ensuite désactiver le débogage USB.
+Voir la [documentation officielle ADB](https://developer.android.com/tools/adb).
+
+<a id="installation-troubleshooting"></a>
+
+### Dépannage de l’installation
+
+| Symptôme | Action |
+| --- | --- |
+| Aucun téléphone détecté par le script | Utilisez un câble de données, vérifiez le débogage USB et déverrouillez le téléphone. |
+| Appareil `unauthorized` | Acceptez la demande de débogage USB sur le téléphone, puis relancez le script. |
+| Plusieurs appareils détectés | Utilisez `--serial` pour choisir le bon téléphone. |
+| « Paramètre restreint » dans Accessibilité | Autorisez d’abord les paramètres restreints depuis la fiche de Murmur, puis activez le service. |
+| « Raccourci vers Murmur » avec plusieurs boutons proposés | Revenez à l’écran précédent ; seul l’interrupteur principal du service est nécessaire. |
+| Signature incompatible avec une installation existante | Conservez vos données et vérifiez l’APK installé : les builds de développement et officielles utilisent des clés différentes. Le script ne supprime pas l’application. |
+| Android refuse une version plus ancienne | Installez une version officielle au moins aussi récente ; le script ne force pas de rétrogradation. |
+| Blocage Play Protect persistant | ADB n’en garantit pas la levée. Consultez le [guide Google et sa procédure de réexamen](https://developers.google.com/android/play-protect/warning-dev-guidance#appeals). |
+
+Voir aussi [Android integration](docs/ANDROID.md) pour le fonctionnement des
+services et [release and privacy details](docs/MURMUR_RELEASES.md) pour les
+signatures et les mises à jour.
+
 ## Murmur 0.4
 
 - TinyASR language picker with device-language recommendation and official Hugging Face catalog refresh; Whisper remains an alternative.
@@ -126,17 +337,6 @@ is not transferred. Keep the old installation while saving needed text, grant
 permissions and download models in the new app, then remove the old app when
 ready. Later official releases can update in place. See
 [signing and migration](docs/MURMUR_RELEASES.md).
-
-## Android setup
-
-1. Install the application on a physical Android device.
-2. Open Murmur and grant microphone access.
-3. Enable **Murmur text field access** in Android Accessibility settings.
-4. Allow Murmur to display over other apps.
-5. Choose the recommended TinyASR language pack and download its auxiliaries, or select Whisper in Models. Keep the cleaner backend on Auto unless testing Gemma.
-6. Select the spoken language, focus an editable field in a supported application, and tap the bubble. Tap again to stop recording.
-
-See [Android integration](docs/ANDROID.md) for service behavior and troubleshooting.
 
 ## Architecture
 

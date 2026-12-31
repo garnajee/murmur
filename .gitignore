@@ -7,6 +7,10 @@
 build/
 coverage/
 
+# Python installation helper
+__pycache__/
+*.py[cod]
+
 # Android / IDE
 android/.gradle/
 android/.kotlin/
