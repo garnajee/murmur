@@ -197,20 +197,23 @@ class VoiceBubbleView(context: Context) : View(context) {
     }
 
     private fun drawMicrophone(canvas: Canvas, x: Float, y: Float, color: Int) {
+        // The complete glyph spans -11..18 dp, including its stand. Centre that
+        // full outline rather than anchoring the off-centre capsule at y.
+        val glyphY = y - 3.5f * density
         ringPaint.color = color
         ringPaint.strokeWidth = 2.6f * density
         ringPaint.style = Paint.Style.STROKE
-        val mic = RectF(x - 6 * density, y - 11 * density, x + 6 * density, y + 5 * density)
+        val mic = RectF(x - 6 * density, glyphY - 11 * density, x + 6 * density, glyphY + 5 * density)
         canvas.drawRoundRect(mic, 7 * density, 7 * density, ringPaint)
         canvas.drawArc(
-            RectF(x - 11 * density, y - 4 * density, x + 11 * density, y + 12 * density),
+            RectF(x - 11 * density, glyphY - 4 * density, x + 11 * density, glyphY + 12 * density),
             0f,
             180f,
             false,
             ringPaint,
         )
-        canvas.drawLine(x, y + 12 * density, x, y + 18 * density, ringPaint)
-        canvas.drawLine(x - 6 * density, y + 18 * density, x + 6 * density, y + 18 * density, ringPaint)
+        canvas.drawLine(x, glyphY + 12 * density, x, glyphY + 18 * density, ringPaint)
+        canvas.drawLine(x - 6 * density, glyphY + 18 * density, x + 6 * density, glyphY + 18 * density, ringPaint)
     }
 
     private fun drawStop(canvas: Canvas, x: Float, y: Float) {

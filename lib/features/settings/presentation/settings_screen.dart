@@ -235,7 +235,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                   onTap: () => showLicensePage(
                     context: context,
                     applicationName: 'Murmur',
-                    applicationVersion: '0.4.1',
+                    applicationVersion: '0.4.2',
                   ),
                 ),
               ],
@@ -244,7 +244,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           const SizedBox(height: 20),
           Center(
             child: MurmurText(
-              'Murmur 0.4.1',
+              'Murmur 0.4.2',
               style: Theme.of(context)
                   .textTheme
                   .bodySmall

@@ -74,19 +74,39 @@ class CleanVoiceAccessibilityService : AccessibilityService() {
     private fun inject(text: String): Boolean {
         if (text.isBlank()) return false
         var node = currentTarget
-        if (node == null || !node.refresh() || !node.isEditable) {
+        if (node == null || !node.refresh() || !node.isEditable || !node.isFocused) {
             node = rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
                 ?.takeIf { it.isEditable }
             if (node != null) replaceTarget(node)
         }
         val target = node ?: return false
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val method = inputMethod
+            val connection = method?.currentInputConnection
+            val editor = method?.currentInputEditorInfo
+            val targetPackage = target.packageName?.toString()
+            if (method?.currentInputStarted == true && connection != null &&
+                target.isFocused && targetPackage != null && editor?.packageName == targetPackage
+            ) {
+                // Commit into the editor itself, like a keyboard. Accessibility
+                // text may contain a placeholder even when its hint flag is false.
+                // Never fall back after dispatch: that could insert the text twice.
+                return runCatching {
+                    connection.commitText(text, 1, null)
+                    true
+                }.getOrDefault(false)
+            }
+        }
+
         val edit = TextInsertion.compose(
             existingText = target.text?.toString().orEmpty(),
             selectionStart = target.textSelectionStart,
             selectionEnd = target.textSelectionEnd,
             insertion = text,
-            showingHint = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && target.isShowingHintText,
-        )
+            showingHint = target.isShowingHintText,
+            hintText = target.hintText?.toString(),
+        ) ?: return false
 
         val setText = Bundle().apply {
             putCharSequence(

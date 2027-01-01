@@ -12,19 +12,30 @@ internal object TextInsertion {
         selectionEnd: Int,
         insertion: String,
         showingHint: Boolean,
-    ): TextEdit {
+        hintText: String? = null,
+    ): TextEdit? {
         require(insertion.isNotBlank()) { "Insertion text must not be blank." }
-        val existing = if (showingHint) "" else existingText
-        val start = if (showingHint) 0 else selectionStart
-        val end = if (showingHint) 0 else selectionEnd
-
-        if (start in 0..existing.length && end in start..existing.length) {
-            val replacement = existing.substring(0, start) + insertion + existing.substring(end)
-            return TextEdit(replacement, start + insertion.length)
+        if (showingHint || existingText.isEmpty()) {
+            return TextEdit(insertion, insertion.length)
         }
 
-        val separator = if (existing.isNotEmpty() && !existing.last().isWhitespace()) " " else ""
-        val replacement = existing + separator + insertion
-        return TextEdit(replacement, replacement.length)
+        // A missing hint flag does not prove that the accessibility text is
+        // real content. Refuse an ambiguous label rather than copy it into the
+        // field or erase an identically spelled word the user actually typed.
+        if (!hintText.isNullOrEmpty() && existingText == hintText &&
+            selectionStart <= 0 && selectionEnd <= 0
+        ) return null
+
+        if (selectionStart in 0..existingText.length &&
+            selectionEnd in selectionStart..existingText.length
+        ) {
+            val replacement = existingText.substring(0, selectionStart) +
+                insertion + existingText.substring(selectionEnd)
+            return TextEdit(replacement, selectionStart + insertion.length)
+        }
+
+        // Without a usable editor connection or selection, a node may expose
+        // only its label. Appending it would turn the placeholder into content.
+        return null
     }
 }

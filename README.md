@@ -236,7 +236,7 @@ No audio or transcript leaves the device. There are no cloud inference APIs, acc
 - Automatic language detection by default, with explicit language selection available
 - Instant deterministic cleaning by default, with optional Gemma 4 E4B inference through Google LiteRT-LM 0.16.1
 - Strict post-generation guard that rejects rewriting or changed wording
-- Draggable 64dp overlay bubble with idle, listening, processing, and error states
+- Draggable overlay with a 60dp central circle and idle, listening, processing, and error states
 - Accessibility-based detection and cursor-aware `ACTION_SET_TEXT` insertion
 - Download, SHA-256 verification, deletion, and local model import
 - Playground showing raw and cleaned transcripts side by side
