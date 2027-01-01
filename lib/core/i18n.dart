@@ -55,8 +55,10 @@ class MurmurText extends StatelessWidget {
 }
 
 const _fr = <String, String>{
-  'Auto prefers an installed TinyASR pack, then Whisper.':'Auto privilégie un pack TinyASR installé, puis Whisper.',
-  'Download TinyASR + VAD / Auto-detect':'Télécharger TinyASR + VAD / détection automatique',
+  'Auto prefers an installed TinyASR pack, then Whisper.':
+      'Auto privilégie un pack TinyASR installé, puis Whisper.',
+  'Download TinyASR + VAD / Auto-detect':
+      'Télécharger TinyASR + VAD / détection automatique',
   'TinyASR first, then Whisper. Gemma is optional.':
       'TinyASR en priorité, puis Whisper. Gemma est facultatif.',
   'Import official TinyASR packs or files compatible with an installed runtime.':
@@ -222,8 +224,27 @@ const _fr = <String, String>{
   'Official GitHub releases only. Android asks you to confirm installation.':
       'Versions officielles GitHub uniquement. Android vous demande de confirmer l’installation.',
   'Check for updates': 'Rechercher une mise à jour',
-  'GitHub unavailable. Retry when connected or after the release is public.':
-      'GitHub indisponible. Réessayez avec une connexion, après publication de la version.',
+  'GitHub could not be reached. Check your connection or DNS.':
+      'GitHub est introuvable. Vérifiez votre connexion ou votre DNS.',
+  'GitHub took too long to respond. Please retry.':
+      'GitHub met trop de temps à répondre. Réessayez.',
+  'Secure GitHub connection failed. Check your device date or network.':
+      'La connexion sécurisée à GitHub a échoué. Vérifiez la date du téléphone ou le réseau.',
+  'Cannot connect to GitHub. Check your Internet connection.':
+      'Connexion à GitHub impossible. Vérifiez votre connexion Internet.',
+  'GitHub refused the request. Retry later or try another network.':
+      'GitHub a refusé la demande. Réessayez plus tard ou depuis un autre réseau.',
+  'GitHub is temporarily unavailable. Please retry later.':
+      'GitHub est temporairement indisponible. Réessayez plus tard.',
+  'The official release files are unavailable or incomplete. Please retry later.':
+      'Les fichiers de la version officielle sont indisponibles ou incomplets. Réessayez plus tard.',
+  'The update could not be verified. Installation was refused.':
+      'La mise à jour n’a pas pu être vérifiée. L’installation a été refusée.',
+  'The update could not be completed. Retry or open the official releases.':
+      'La mise à jour n’a pas pu aboutir. Réessayez ou ouvrez les versions officielles.',
+  'Showing the last successful update check. Retry to refresh.':
+      'Affichage de la dernière vérification réussie. Réessayez pour actualiser.',
+  'Open official releases': 'Ouvrir les versions officielles',
   'Android access': 'Accès Android',
   'Managed by system settings': 'Gérés dans les réglages du système',
   'Microphone': 'Microphone',

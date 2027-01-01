@@ -44,6 +44,19 @@ at most every six hours unless explicitly requested. Downloading is automatic
 by default and can be disabled. It runs while the app is open; this version
 does not schedule background workers when the app is closed.
 
+Starting with 0.4.3, checks resolve the public GitHub `releases/latest` link,
+then read the APK size and `Murmur.apk.sha256` from that exact release tag.
+They no longer depend on the REST API's anonymous request quota. Redirects
+remain restricted to HTTPS on official GitHub download hosts. A temporary
+network failure keeps the last validated release information and any already
+downloaded APK visible, with a stale-data notice and a manual retry button.
+Automatic downloads wait for a successful refresh. Errors distinguish DNS,
+timeout, TLS, HTTP refusal, incomplete publication and verification failures.
+
+If an older installed version cannot reach the API to update itself, install
+the official 0.4.3 APK manually once, over the existing installation. Keep the
+app installed to preserve private data. Subsequent checks use the new path.
+
 Before installation, Murmur checks the official asset URL, size, SHA-256,
 package name, increasing Android version code and installed signer. Android
 requires user approval for installation and may first request permission to

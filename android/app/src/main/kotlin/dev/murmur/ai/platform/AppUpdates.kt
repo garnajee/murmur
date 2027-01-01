@@ -10,8 +10,7 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import org.json.JSONObject
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URI
+import java.io.IOException
 import java.security.MessageDigest
 
 /** GitHub is used only to fetch Murmur releases. Never receives audio or stats. */
@@ -21,60 +20,91 @@ class AppUpdates(private val context: Context) {
     private val apk = File(folder, "Murmur.apk")
     private val metadata = File(folder, "release.json")
     private val partial = File(folder, "download.apk")
+    private val releases = GitHubReleaseClient()
 
     @Synchronized fun check(force: Boolean = false): Map<String, Any> {
         cleanAfterUpdate()
-        if (force || !metadata.isFile || System.currentTimeMillis() - prefs.getLong("checked", 0) > 6 * 3600000L) {
-            val release = JSONObject(fetch("https://api.github.com/repos/garnajee/murmur/releases/latest").toString(Charsets.UTF_8))
-            require(!release.optBoolean("draft") && !release.optBoolean("prerelease"))
-            metadata.writeText(release.toString())
-            prefs.edit().putLong("checked", System.currentTimeMillis()).apply()
+        var release = runCatching { cachedRelease() }.getOrNull()
+        var warning: UpdateFailure? = null
+        if (force || release == null || System.currentTimeMillis() - prefs.getLong("checked", 0) > 6 * 3600000L) {
+            try {
+                val latest = releases.latest()
+                val staged = File(folder, "release.json.tmp")
+                try {
+                    staged.writeText(JSONObject().put("tag_name", latest.tag).put("assets",
+                        org.json.JSONArray().put(JSONObject().put("name", "Murmur.apk")
+                            .put("browser_download_url", latest.url).put("size", latest.size)
+                            .put("digest", "sha256:${latest.sha256}"))).toString())
+                    check(staged.renameTo(metadata)) { "Cannot save update metadata" }
+                } finally { staged.delete() }
+                release = latest
+                prefs.edit().putLong("checked", System.currentTimeMillis()).apply()
+            } catch (error: UpdateFailure) {
+                if (release == null) throw error
+                warning = error
+            }
         }
-        val info = JSONObject(metadata.readText())
+        val info = checkNotNull(release)
         val current = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
-        val available = newer(info.getString("tag_name"), current)
-        if (apk.isFile && context.packageManager.getPackageArchiveInfo(apk.path, 0)?.versionName != info.getString("tag_name").removePrefix("v")) apk.delete()
-        return mapOf("available" to available, "version" to info.getString("tag_name"),
-            "current" to current, "downloaded" to (available && apk.isFile))
+        val available = newer(info.tag, current)
+        if (apk.isFile && context.packageManager.getPackageArchiveInfo(apk.path, 0)?.versionName != info.tag.removePrefix("v")) apk.delete()
+        return mutableMapOf<String, Any>("available" to available, "version" to info.tag,
+            "current" to current, "downloaded" to (available && apk.isFile),
+            "stale" to (warning != null)).apply {
+                warning?.let {
+                    put("warningCode", it.code)
+                    it.httpStatus?.let { status -> put("warningStatus", status) }
+                }
+            }
     }
 
     @Synchronized fun download(): Map<String, Any> {
         val status = check()
         if (status["available"] != true) return status
-        val release = JSONObject(metadata.readText())
-        val assets = release.getJSONArray("assets")
-        val asset = (0 until assets.length()).map { assets.getJSONObject(it) }
-            .firstOrNull { it.getString("name") == "Murmur.apk" }
-            ?: error("Murmur.apk is not published yet. Try again later.")
-        val digest = asset.optString("digest").removePrefix("sha256:")
-        check(Regex("[a-f0-9]{64}").matches(digest)) { "Missing release SHA-256. Update refused." }
-        val expected = asset.getLong("size")
-        check(expected in 1024..500_000_000) { "Invalid APK size" }
-        val url = asset.getString("browser_download_url")
-        check(url.startsWith("https://github.com/garnajee/murmur/releases/download/")) { "Invalid release source" }
+        val release = cachedRelease()
+        val digest = release.sha256
+        val expected = release.size
+        val url = release.url
         try {
-            val connection = connect(url)
+            val connection = releases.connect(url)
             val hash = MessageDigest.getInstance("SHA-256")
             var size = 0L
             try {
-                connection.inputStream.use { input -> partial.outputStream().buffered().use { output ->
+                val stream = try { connection.inputStream } catch (error: IOException) {
+                    throw GitHubReleaseClient.networkFailure(error)
+                }
+                stream.use { input -> partial.outputStream().buffered().use { output ->
                     val buffer = ByteArray(65536)
                     while (true) {
-                        val read = input.read(buffer)
+                        val read = try { input.read(buffer) } catch (error: IOException) {
+                            throw GitHubReleaseClient.networkFailure(error)
+                        }
                         if (read < 0) break
                         size += read
-                        check(size <= expected) { "APK larger than expected" }
+                        if (size > expected) throw UpdateFailure("update_verification", "APK larger than expected")
                         hash.update(buffer, 0, read)
                         output.write(buffer, 0, read)
                     }
                 } }
             } finally { connection.disconnect() }
-            check(size == expected && hex(hash.digest()) == digest) { "APK checksum mismatch" }
+            if (size != expected || hex(hash.digest()) != digest) {
+                throw UpdateFailure("update_verification", "APK checksum mismatch")
+            }
             verifyApk(partial)
             if (apk.exists()) apk.delete()
             check(partial.renameTo(apk))
         } finally { partial.delete() }
         return check()
+    }
+
+    private fun cachedRelease(): UpdateRelease {
+        val release = JSONObject(metadata.readText())
+        val assets = release.getJSONArray("assets")
+        val asset = (0 until assets.length()).map { assets.getJSONObject(it) }
+            .firstOrNull { it.getString("name") == "Murmur.apk" }
+            ?: throw UpdateFailure("update_release", "Missing official APK")
+        return UpdateRelease(release.getString("tag_name"), asset.getString("browser_download_url"),
+            asset.getLong("size"), asset.getString("digest").removePrefix("sha256:"))
     }
 
     fun install() {
@@ -92,16 +122,22 @@ class AppUpdates(private val context: Context) {
 
     @Suppress("DEPRECATION")
     private fun verifyApk(file: File) {
-        val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
-        val archive = context.packageManager.getPackageArchiveInfo(file.path, flags) ?: error("Invalid APK")
-        val current = context.packageManager.getPackageInfo(context.packageName, flags)
-        check(archive.packageName == context.packageName) { "Incorrect application identity" }
-        val nextCode = if (Build.VERSION.SDK_INT >= 28) archive.longVersionCode else archive.versionCode.toLong()
-        val currentCode = if (Build.VERSION.SDK_INT >= 28) current.longVersionCode else current.versionCode.toLong()
-        check(nextCode > currentCode) { "This update is not newer" }
-        val next = if (Build.VERSION.SDK_INT >= 28) archive.signingInfo?.apkContentsSigners else archive.signatures
-        val installed = if (Build.VERSION.SDK_INT >= 28) current.signingInfo?.apkContentsSigners else current.signatures
-        check(!next.isNullOrEmpty() && !installed.isNullOrEmpty() && next.map { hex(it.toByteArray()) }.toSet() == installed.map { hex(it.toByteArray()) }.toSet()) { "Signature mismatch. Update refused." }
+        try {
+            val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+            val archive = context.packageManager.getPackageArchiveInfo(file.path, flags) ?: error("Invalid APK")
+            val current = context.packageManager.getPackageInfo(context.packageName, flags)
+            check(archive.packageName == context.packageName) { "Incorrect application identity" }
+            val nextCode = if (Build.VERSION.SDK_INT >= 28) archive.longVersionCode else archive.versionCode.toLong()
+            val currentCode = if (Build.VERSION.SDK_INT >= 28) current.longVersionCode else current.versionCode.toLong()
+            check(nextCode > currentCode) { "This update is not newer" }
+            val next = if (Build.VERSION.SDK_INT >= 28) archive.signingInfo?.apkContentsSigners else archive.signatures
+            val installed = if (Build.VERSION.SDK_INT >= 28) current.signingInfo?.apkContentsSigners else current.signatures
+            check(!next.isNullOrEmpty() && !installed.isNullOrEmpty() &&
+                next.map { hex(it.toByteArray()) }.toSet() == installed.map { hex(it.toByteArray()) }.toSet()
+            ) { "Signature mismatch. Update refused." }
+        } catch (error: IllegalStateException) {
+            throw UpdateFailure("update_verification", error.message ?: "Invalid APK", cause = error)
+        }
     }
 
     fun cleanAfterUpdate() {
@@ -113,33 +149,6 @@ class AppUpdates(private val context: Context) {
         if (archive == null || archive.versionCode <= current.versionCode) { apk.delete(); partial.delete() }
     }
 
-    private fun fetch(url: String): ByteArray {
-        val connection = connect(url)
-        try { return connection.inputStream.use { input ->
-            val result = java.io.ByteArrayOutputStream()
-            val buffer = ByteArray(8192)
-            while (true) { val n = input.read(buffer); if(n<0) break; check(result.size()+n <= 2_000_000); result.write(buffer,0,n) }
-            result.toByteArray()
-        } } finally { connection.disconnect() }
-    }
-    private fun connect(url: String): HttpURLConnection {
-        var target = url
-        repeat(6) {
-            val uri = URI(target)
-            check(uri.scheme == "https" && uri.host in setOf("api.github.com", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com")) { "Untrusted update host" }
-            val c = uri.toURL().openConnection() as HttpURLConnection
-            c.instanceFollowRedirects = false
-            c.connectTimeout = 20000; c.readTimeout = 60000
-            c.setRequestProperty("User-Agent", "Murmur-Android")
-            if(c.responseCode in 300..399) {
-                target = uri.resolve(c.getHeaderField("Location")).toString(); c.disconnect()
-            } else {
-                if(c.responseCode !in 200..299) { val code=c.responseCode; c.disconnect(); error("GitHub HTTP $code. The repository and releases must be public.") }
-                return c
-            }
-        }
-        error("Too many redirects")
-    }
     companion object {
         fun newer(tag: String, current: String): Boolean {
             val regex = Regex("^v?([0-9]+)\\.([0-9]+)\\.([0-9]+)$")

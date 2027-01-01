@@ -210,6 +210,7 @@ Voir la [documentation officielle ADB](https://developer.android.com/tools/adb).
 | Signature incompatible avec une installation existante | Conservez vos données et vérifiez l’APK installé : les builds de développement et officielles utilisent des clés différentes. Le script ne supprime pas l’application. |
 | Android refuse une version plus ancienne | Installez une version officielle au moins aussi récente ; le script ne force pas de rétrogradation. |
 | Blocage Play Protect persistant | ADB n’en garantit pas la levée. Consultez le [guide Google et sa procédure de réexamen](https://developers.google.com/android/play-protect/warning-dev-guidance#appeals). |
+| Ancienne version affichant « Connexion à GitHub impossible » | Installez manuellement l’APK officiel **0.4.3 ou ultérieur**, sans désinstaller. Le nouveau mécanisme de mise à jour utilise les liens directs des releases et conserve les modèles et les données. |
 
 Voir aussi [Android integration](docs/ANDROID.md) pour le fonctionnement des
 services et [release and privacy details](docs/MURMUR_RELEASES.md) pour les

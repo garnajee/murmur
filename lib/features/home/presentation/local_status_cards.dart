@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:cleanvoice_ai/core/i18n.dart';
 import 'package:cleanvoice_ai/core/native/cleanvoice_bridge.dart';
 import 'package:cleanvoice_ai/core/storage/local_preferences.dart';
+import 'package:cleanvoice_ai/features/home/presentation/update_error_message.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class LocalStatsCard extends ConsumerStatefulWidget {
   const LocalStatsCard({super.key});
@@ -138,15 +140,26 @@ class _AppUpdateCardState extends ConsumerState<AppUpdateCard>
     try {
       var status =
           await ref.read(cleanVoiceBridgeProvider).checkUpdates(force: force);
-      if (mounted) setState(() => info = status);
+      if (mounted) {
+        setState(() {
+          info = status;
+          error = appUpdateWarning(status);
+        });
+      }
       if (status['available'] == true &&
           status['downloaded'] != true &&
-          autoDownload) {
+          autoDownload &&
+          status['stale'] != true) {
         status = await ref.read(cleanVoiceBridgeProvider).downloadUpdate();
       }
-      if (mounted) setState(() => info = status);
+      if (mounted) {
+        setState(() {
+          info = status;
+          error = appUpdateWarning(status);
+        });
+      }
     } catch (e) {
-      if (mounted) setState(() => error = e.toString());
+      if (mounted) setState(() => error = appUpdateErrorMessage(e));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -186,7 +199,9 @@ class _AppUpdateCardState extends ConsumerState<AppUpdateCard>
                                 .read(cleanVoiceBridgeProvider)
                                 .installUpdate();
                           } catch (e) {
-                            if (mounted) setState(() => error = e.toString());
+                            if (mounted) {
+                              setState(() => error = appUpdateErrorMessage(e));
+                            }
                           }
                         },
                   child: const MurmurText('Install update'),
@@ -196,14 +211,24 @@ class _AppUpdateCardState extends ConsumerState<AppUpdateCard>
                   !busy)
                 TextButton(
                   onPressed: () async {
-                    setState(() => busy = true);
+                    setState(() {
+                      busy = true;
+                      error = null;
+                    });
                     try {
                       final s = await ref
                           .read(cleanVoiceBridgeProvider)
                           .downloadUpdate();
-                      if (mounted) setState(() => info = s);
+                      if (mounted) {
+                        setState(() {
+                          info = s;
+                          error = appUpdateWarning(s);
+                        });
+                      }
                     } catch (e) {
-                      if (mounted) setState(() => error = e.toString());
+                      if (mounted) {
+                        setState(() => error = appUpdateErrorMessage(e));
+                      }
                     } finally {
                       if (mounted) setState(() => busy = false);
                     }
@@ -228,10 +253,22 @@ class _AppUpdateCardState extends ConsumerState<AppUpdateCard>
                 onPressed: busy ? null : () => check(force: true),
                 child: const MurmurText('Check for updates'),
               ),
-              if (error != null)
+              if (info['stale'] == true)
                 const MurmurText(
-                  'GitHub unavailable. Retry when connected or after the release is public.',
+                  'Showing the last successful update check. Retry to refresh.',
                 ),
+              if (error != null) ...[
+                MurmurText(error!),
+                TextButton(
+                  onPressed: () => launchUrl(
+                    Uri.parse(
+                      'https://github.com/garnajee/murmur/releases/latest',
+                    ),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                  child: const MurmurText('Open official releases'),
+                ),
+              ],
             ],
           ),
         ),

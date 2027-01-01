@@ -28,6 +28,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import dev.murmur.ai.platform.AppUpdates
+import dev.murmur.ai.platform.UpdateFailure
 
 class MainActivity : FlutterActivity() {
     private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -89,10 +90,16 @@ class MainActivity : FlutterActivity() {
                 runCatching { withContext(Dispatchers.IO) {
                     val updates = AppUpdates(this@MainActivity)
                     if(call.method == "downloadUpdate") updates.download() else updates.check(call.argument<Boolean>("force") == true)
-                } }.onSuccess(result::success).onFailure { result.error("update", it.message, null) }
+                } }.onSuccess(result::success).onFailure {
+                    val failure = it as? UpdateFailure
+                    result.error(failure?.code ?: "update", it.message,
+                        failure?.httpStatus?.let { status -> mapOf("httpStatus" to status) })
+                }
             }
             "installUpdate" -> runCatching { AppUpdates(this).install() }
-                .onSuccess { result.success(null) }.onFailure { result.error("update", it.message, null) }
+                .onSuccess { result.success(null) }.onFailure {
+                    result.error((it as? UpdateFailure)?.code ?: "update", it.message, null)
+                }
             "getCapabilities" -> result.success(
                 mapOf(
                     "isAndroid" to true,
