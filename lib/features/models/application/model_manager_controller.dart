@@ -33,14 +33,24 @@ class ModelManagerState {
   bool get allRequiredReady =>
       fastReady ||
       accurateReady ||
-      ModelCatalog.tinyPacks.any((pack) =>
-          (requiredModels[pack.id]?.isReady ?? false) &&
-          (requiredModels[ModelCatalog.tinyAsrVad.id]?.isReady ?? false) &&
-          (requiredModels[ModelCatalog.tinyLid.id]?.isReady ?? false),);
+      ModelCatalog.tinyPacks.any(
+        (pack) =>
+            (requiredModels[pack.id]?.isReady ?? false) &&
+            (requiredModels[ModelCatalog.tinyAsrVad.id]?.isReady ?? false) &&
+            (requiredModels[ModelCatalog.tinyLid.id]?.isReady ?? false),
+      );
   bool get tinyReady =>
       (requiredModels[ModelCatalog.tinyAsrFrench.id]?.isReady ?? false) &&
       (requiredModels[ModelCatalog.tinyAsrVad.id]?.isReady ?? false) &&
       (requiredModels[ModelCatalog.tinyLid.id]?.isReady ?? false);
+
+  bool get tinyDependenciesReady =>
+      (requiredModels[ModelCatalog.tinyAsrVad.id]?.isReady ?? false) &&
+      (requiredModels[ModelCatalog.tinyLid.id]?.isReady ?? false);
+
+  List<ModelDefinition> get installedTinyPacks => ModelCatalog.tinyPacks
+      .where((pack) => requiredModels[pack.id]?.isReady ?? false)
+      .toList();
 
   bool isSpeechModelReady(String preference) {
     if (preference.startsWith('tinyasr:')) {
@@ -105,11 +115,23 @@ class ModelManagerController extends StateNotifier<ModelManagerState> {
   }
 
   Future<void> downloadTiny(ModelDefinition definition) async {
+    if (!definition.isTinyAsrPack) {
+      throw ArgumentError('Choose a TinyASR language pack first.');
+    }
     for (final model in [
       definition,
       ModelCatalog.tinyAsrVad,
       ModelCatalog.tinyLid,
     ]) {
+      if (!(state.requiredModels[model.id]?.isReady ?? false)) {
+        await download(model);
+        if (state.error != null) return;
+      }
+    }
+  }
+
+  Future<void> downloadTinyDependencies() async {
+    for (final model in [ModelCatalog.tinyAsrVad, ModelCatalog.tinyLid]) {
       if (!(state.requiredModels[model.id]?.isReady ?? false)) {
         await download(model);
         if (state.error != null) return;

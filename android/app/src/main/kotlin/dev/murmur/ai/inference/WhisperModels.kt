@@ -16,7 +16,7 @@ object WhisperModels {
             val candidates = File(root,"tinyasr").listFiles()?.filter { it.name.endsWith(".tzf.gz") }.orEmpty()
             for (file in candidates.sortedByDescending { it.name.startsWith(java.util.Locale.getDefault().language + "-") }) {
                 val selected = runCatching { select(root,"tinyasr:${file.name}:auto") }.getOrNull()
-                if(selected != null && File(root,"tinyasr/silero_vad.onnx.gz").isFile && File(root,"tinyasr/tinylid.bin.gz").isFile) return selected
+                if(selected != null && TinyAsrAssets.ready(File(root, "tinyasr"))) return selected
             }
         }
         if (preference.startsWith("tinyasr:")) {
@@ -27,6 +27,7 @@ object WhisperModels {
             check(model.isFile && metadata.isFile) { "Download the selected TinyASR pack in Models." }
             val info = JSONObject(metadata.readText())
             check(model.length() == info.getLong("bytes") && File("${model.path}.sha256").readText().trim() == info.getString("sha256")) { "Verify the TinyASR pack in Models." }
+            TinyAsrAssets.requireReady(File(root, "tinyasr"))
             return model
         }
         if (preference == "TinyASR") {
@@ -37,6 +38,7 @@ object WhisperModels {
                 "bad824503ae2250abab9004e36e863746e540209e01200a2294314e185a6b226") {
                 "Téléchargez ou importez le modèle officiel TinyASR Français dans Models."
             }
+            TinyAsrAssets.requireReady(File(root, "tinyasr"))
             return model
         }
         val fast = File(root, "whisper/$FAST_FILE")

@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('speech model readiness', () {
     test(
-        'TinyASR needs both French pack and Silero VAD independently of Whisper',
+        'TinyASR needs a pack, Silero VAD and TinyLID independently of Whisper',
         () {
       final onlyPack = _stateWith([_model(ModelCatalog.tinyAsrFrench)]);
       expect(onlyPack.isSpeechModelReady('TinyASR'), isFalse);
@@ -21,6 +21,17 @@ void main() {
       expect(complete.isSpeechModelReady('TinyASR'), isTrue);
       expect(complete.isSpeechModelReady('Fast'), isFalse);
       expect(complete.isSpeechModelReady('Accurate'), isFalse);
+    });
+    test('a pack and VAD without TinyLID do not enable automatic recording',
+        () {
+      final state = _stateWith([
+        _model(ModelCatalog.tinyAsrFrench),
+        _model(ModelCatalog.tinyAsrVad),
+      ]);
+      expect(
+        state.isSpeechModelReady(ModelCatalog.tinyAsrFrench.tinyAsrPreference),
+        isFalse,
+      );
     });
     test('no installed speech model supports no preference', () {
       const state = ModelManagerState();
@@ -174,6 +185,39 @@ void main() {
       await retry;
       expect(controller.state.downloads, isEmpty);
       expect(controller.state.isSpeechModelReady('Fast'), isTrue);
+    });
+
+    test('a selected pack downloads only itself and its two shared companions',
+        () async {
+      final downloading = controller.downloadTiny(ModelCatalog.tinyAsrFrench);
+      pending.add(downloading);
+      for (var index = 0; index < 3; index++) {
+        await repository.finish(index);
+        await Future<void>.delayed(Duration.zero);
+      }
+      await downloading;
+      expect(repository.requests.map((request) => request.definition.id), [
+        ModelCatalog.tinyAsrFrench.id,
+        ModelCatalog.tinyAsrVad.id,
+        ModelCatalog.tinyLid.id,
+      ]);
+      expect(
+        controller.state
+            .isSpeechModelReady(ModelCatalog.tinyAsrFrench.tinyAsrPreference),
+        isTrue,
+      );
+      await controller.downloadTiny(ModelCatalog.tinyAsrFrench);
+      expect(repository.requests, hasLength(3));
+    });
+
+    test('a failed pack download does not fetch another pack or companions',
+        () async {
+      final downloading = controller.downloadTiny(ModelCatalog.tinyAsrFrench);
+      pending.add(downloading);
+      repository.requests.single.stream.addError(StateError('Offline'));
+      await downloading;
+      expect(repository.requests, hasLength(1));
+      expect(controller.state.error, contains('Offline'));
     });
   });
 }

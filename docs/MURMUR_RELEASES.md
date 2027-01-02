@@ -68,7 +68,13 @@ receiver deletes the downloaded APK; launch-time cleanup is a fallback.
 The bundled official TinyASR catalog provides offline first-run language
 choices; Models can explicitly refresh the catalog from Hugging Face.
 Language packs, Silero VAD and TinyLID are checked with published hashes.
-Auto-detect uses TinyLID locally among the languages of the chosen pack.
+The user chooses a language pack before downloading and using it. After a
+successful download, that pack becomes active with Auto-detect as its spoken
+language setting. TinyLID identifies only languages contained in this pack;
+Silero VAD filters silence before language identification. The two companions
+are downloaded once and reused across packs. Switching the active pack is an
+explicit user action in Models; speech does not trigger another pack download
+or switch. Older TinyASR choices migrate to detection within the same pack.
 Whisper remains an alternative. Model downloads and version checks are the
 only intended network operations: audio, transcriptions and counters are
 never uploaded.

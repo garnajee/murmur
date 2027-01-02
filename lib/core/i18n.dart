@@ -180,6 +180,22 @@ const _fr = <String, String>{
   'Verify': 'Vérifier',
   'Delete': 'Supprimer',
   'TinyASR · Recommended': 'TinyASR · Recommandé',
+  'Choose a language pack to download before recording.':
+      'Choisissez le pack de langue à télécharger avant de dicter.',
+  '★ Device language. TinyLID detects only languages in the active pack.':
+      '★ Langue de l’appareil. TinyLID détecte uniquement les langues du pack actif.',
+  'Use this pack with auto-detect': 'Utiliser ce pack en détection automatique',
+  'TinyASR companions': 'Compléments TinyASR',
+  'TinyLID identifies the spoken language in the selected pack.':
+      'TinyLID identifie la langue parlée parmi celles du pack choisi.',
+  'Silero VAD detects speech and filters silence before language detection.':
+      'Silero VAD détecte la parole et écarte les silences avant la détection de langue.',
+  'Shared by all TinyASR packs. Download once.':
+      'Communs à tous les packs TinyASR. Un seul téléchargement est nécessaire.',
+  'Download missing companions': 'Télécharger les compléments manquants',
+  'Downloaded language packs': 'Packs de langue téléchargés',
+  'Delete this language pack?': 'Supprimer ce pack de langue ?',
+  'Choose a language pack in Models': 'Choisir un pack de langue dans Modèles',
   'Fast, compact and local. Choose your language.':
       'Rapide, compact et local. Choisissez votre langue.',
   '★ Device language · Auto-detect works within the downloaded pack.':

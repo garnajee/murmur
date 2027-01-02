@@ -153,6 +153,12 @@ class ModelRepository {
     final valid = bytes == definition.expectedBytes &&
         cachedHash == definition.sha256.toLowerCase();
 
+    if (valid &&
+        definition.isTinyAsrPack &&
+        !await File('${file.path}.json').exists()) {
+      await _register(definition, file);
+    }
+
     return InstalledModel(
       id: definition.id,
       name: definition.name,
@@ -347,6 +353,8 @@ class ModelRepository {
       await partial.delete();
     }
     if (model.kind == ModelKind.tinyasr && model.path.endsWith('.gz')) {
+      final metadata = File('${model.path}.json');
+      if (await metadata.exists()) await metadata.delete();
       final expanded = File(model.path.substring(0, model.path.length - 3));
       if (await expanded.exists()) await expanded.delete();
     }

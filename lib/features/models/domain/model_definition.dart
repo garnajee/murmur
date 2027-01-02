@@ -30,6 +30,11 @@ class ModelDefinition {
 
   String get directoryName => kind.name;
 
+  bool get isTinyAsrPack =>
+      kind == ModelKind.tinyasr && fileName.endsWith('.tzf.gz');
+
+  String get tinyAsrPreference => 'tinyasr:$fileName:auto';
+
   List<String> get languages => fileName.endsWith('.tzf.gz')
       ? fileName
           .replaceAll('.tzf.gz', '')

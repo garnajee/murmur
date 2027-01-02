@@ -115,11 +115,22 @@ fonctions que vous utilisez :
 | **Notifications**, si proposées | Afficher l’état de l’enregistrement et les commandes associées. |
 | **Installer des applications inconnues**, lors d’une mise à jour | Permettre l’installation d’un APK officiel téléchargé par Murmur, avec confirmation Android. |
 
-Choisissez ensuite le pack **TinyASR** recommandé pour la langue de l’appareil
-et téléchargez ses compléments. Pour le français, choisissez le pack français
-proposé dans le catalogue. Le téléchargement nécessite Internet ; la dictée
-et ses statistiques fonctionnent ensuite localement. Gardez le nettoyage sur
-**Auto** pour commencer.
+Dans **Modèles > TinyASR**, choisissez vous-même la langue à télécharger dans
+le menu déroulant : celle de l’appareil apparaît en premier, avec une étoile.
+Touchez **Télécharger** pour installer le pack choisi ainsi que ses deux
+compléments partagés : **TinyLID** (`tinylid.bin.gz`) identifie la langue et
+**Silero VAD** (`silero_vad.onnx.gz`) repère la parole. Les compléments déjà
+installés sont réutilisés pour les autres packs.
+
+Le pack devient actif après un téléchargement réussi. La langue parlée passe
+alors sur **Détection automatique**, uniquement parmi les langues de ce pack
+(français ou allemand pour `fr-de.tzf.gz`). Murmur ne choisit pas un autre pack
+en fonction de votre voix. Vous pouvez télécharger plusieurs packs, puis
+toucher celui à utiliser dans **Packs de langue téléchargés**. Une langue
+absente du pack nécessite de choisir et télécharger un pack qui la contient.
+
+Le téléchargement nécessite Internet ; la dictée et ses statistiques
+fonctionnent ensuite localement. Gardez le nettoyage sur **Auto** pour commencer.
 
 Pour tester, ouvrez un champ de texte dans une autre application, touchez la
 bulle pour enregistrer, puis touchez-la à nouveau pour terminer. Le Playground
@@ -220,7 +231,7 @@ signatures et les mises à jour.
 
 - TinyASR language picker with device-language recommendation and official Hugging Face catalog refresh; Whisper remains an alternative.
 - Guided first launch: Android permissions, then a verified language pack plus Silero VAD and TinyLID.
-- Real local auto-detection among the languages of the installed pack.
+- User-selected language packs, with local TinyLID auto-detection only within the active pack and shared Silero speech detection.
 - French interface for French devices, English otherwise; recognized text is never translated.
 - Offline word counters and weighted words/minute for both Playground and bubble dictation.
 - Drag an idle bubble to the bottom × to dismiss it for the current text field.
@@ -267,6 +278,8 @@ Accessibility ACTION_SET_TEXT at the current cursor
 The cleaner may remove only standalone hesitation sounds such as `euh`, `uh`, `um`, `er`, and `hmm`. It does not summarize, paraphrase, translate, improve grammar, reorder words, or collapse repeated meaningful phrases.
 
 The **Speech model** setting is separate from the cleaner backend. Initial setup recommends TinyASR for the device language; **Auto** prefers an installed verified TinyASR pack, then Small, then Turbo. **Fast** requires Small; **Accurate** requires Turbo. Model downloads are explicit user actions.
+
+Choosing a TinyASR pack activates **Auto-detect** for its supported languages. Changing the download dropdown alone does not change the active model. The installed-pack list lets you explicitly switch or delete packs; TinyLID and Silero are downloaded once and shared. The separate **Auto** model preference is a compatibility fallback based on installed files, not a detector that routes speech between packs.
 
 The default **Auto** cleaner backend takes the fast deterministic path. This is not a weaker fallback: the safety guard already accepts only the exact deterministic result, so running the 4B model cannot produce a different accepted output. Selecting **CPU** or **GPU** explicitly still runs the local Gemma/LiteRT engine for testing and compatibility.
 

@@ -4,6 +4,7 @@ import 'package:cleanvoice_ai/features/models/domain/model_definition.dart';
 import 'package:cleanvoice_ai/features/settings/application/settings_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class SpeechModelSelector extends ConsumerWidget {
   const SpeechModelSelector({this.enabled = true, super.key});
@@ -18,6 +19,11 @@ class SpeechModelSelector extends ConsumerWidget {
     final fast = choice == 'Fast' || (choice == 'Auto' && models.fastReady);
     final tiny = choice == 'TinyASR' || choice.startsWith('tinyasr:');
     final ready = models.isSpeechModelReady(choice);
+    final chosenPack = ModelCatalog.tinyPacks
+        .where(
+          (pack) => choice.contains(pack.fileName),
+        )
+        .firstOrNull;
     final download = tiny
         ? ModelCatalog.tinyPacks.firstWhere(
             (m) => choice.contains(m.fileName),
@@ -26,12 +32,16 @@ class SpeechModelSelector extends ConsumerWidget {
         : choice == 'Accurate'
             ? ModelCatalog.whisperLargeV3Turbo
             : ModelCatalog.whisperSmall;
-    final needsDownload = choice == 'Auto' ? !ready : tiny
-        ? !models.isSpeechModelReady(choice)
-        : choice == 'Accurate'
-            ? !models.accurateReady
-            : !models.fastReady;
+    final needsDownload = choice == 'Auto'
+        ? !ready
+        : tiny
+            ? !models.isSpeechModelReady(choice)
+            : choice == 'Accurate'
+                ? !models.accurateReady
+                : !models.fastReady;
     final progress = models.downloads[download.id];
+    final choosePack =
+        (choice == 'Auto' && !ready) || (tiny && chosenPack == null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -42,17 +52,27 @@ class SpeechModelSelector extends ConsumerWidget {
               value: choice,
               isExpanded: true,
               items: [
-                if (choice.startsWith('tinyasr:'))
+                if (choice.startsWith('tinyasr:') &&
+                    !models.installedTinyPacks
+                        .any((pack) => pack.tinyAsrPreference == choice))
                   DropdownMenuItem(
                     value: choice,
                     child: MurmurText(
-                      'TinyASR · ${choice.split(':').last.toUpperCase()}',
+                      'TinyASR · ${chosenPack?.languages.join(' / ') ?? choice.split(':')[1]} · Auto',
                     ),
                   ),
-                DropdownMenuItem(
-                  value: 'TinyASR',
-                  child: MurmurText('TinyASR · Français / Deutsch'),
-                ),
+                for (final pack in models.installedTinyPacks)
+                  DropdownMenuItem(
+                    value: pack.tinyAsrPreference,
+                    child: Text(
+                      'TinyASR · ${pack.languages.map((code) => code.toUpperCase()).join(' / ')} · Auto',
+                    ),
+                  ),
+                if (choice == 'TinyASR')
+                  const DropdownMenuItem(
+                    value: 'TinyASR',
+                    child: MurmurText('TinyASR · Français / Deutsch'),
+                  ),
                 DropdownMenuItem(
                   value: 'Auto',
                   child: MurmurText('Auto · prefer fast'),
@@ -83,11 +103,13 @@ class SpeechModelSelector extends ConsumerWidget {
           models.loading
               ? 'Checking local models…'
               : ready
-                  ? choice == 'Auto' ? 'Auto prefers an installed TinyASR pack, then Whisper.' : tiny
-                      ? 'TinyASR local · Auto-detect. Choose more languages in Models.'
-                      : fast
-                          ? 'Uses Small locally. Faster, but less accurate for difficult speech.'
-                          : 'Uses Turbo locally. More accurate, but slower.'
+                  ? choice == 'Auto'
+                      ? 'Auto prefers an installed TinyASR pack, then Whisper.'
+                      : tiny
+                          ? 'TinyASR local · Auto-detect. Choose more languages in Models.'
+                          : fast
+                              ? 'Uses Small locally. Faster, but less accurate for difficult speech.'
+                              : 'Uses Turbo locally. More accurate, but slower.'
                   : 'Download or verify the selected speech model before recording.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
@@ -100,6 +122,10 @@ class SpeechModelSelector extends ConsumerWidget {
               onPressed: !enabled || models.loading
                   ? null
                   : () async {
+                      if (choosePack) {
+                        context.go('/models');
+                        return;
+                      }
                       final controller =
                           ref.read(modelManagerProvider.notifier);
                       if (tiny) {
@@ -110,11 +136,13 @@ class SpeechModelSelector extends ConsumerWidget {
                     },
               icon: const Icon(Icons.download_rounded),
               label: MurmurText(
-                tiny
-                    ? 'Download TinyASR + VAD / Auto-detect'
-                    : choice == 'Accurate'
-                        ? 'Download Turbo (1.62 GB)'
-                        : 'Download fast model (488 MB)',
+                choosePack
+                    ? 'Choose a language pack in Models'
+                    : tiny
+                        ? 'Download TinyASR + VAD / Auto-detect'
+                        : choice == 'Accurate'
+                            ? 'Download Turbo (1.62 GB)'
+                            : 'Download fast model (488 MB)',
               ),
             ),
         ],

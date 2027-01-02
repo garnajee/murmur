@@ -18,7 +18,7 @@ class NativePreferences(context: Context) {
         set(value) = preferences.edit().putBoolean(KEY_BUBBLE_ENABLED, value).apply()
 
     var language: String
-        get() = preferences.getString(KEY_LANGUAGE, "French") ?: "French"
+        get() = preferences.getString(KEY_LANGUAGE, "Auto-detect") ?: "Auto-detect"
         set(value) = preferences.edit().putString(KEY_LANGUAGE, value).apply()
 
     var backend: String

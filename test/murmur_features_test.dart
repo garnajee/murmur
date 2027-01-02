@@ -22,15 +22,20 @@ void main() {
   test('labels switch by device locale and do not rewrite unknown content', () {
     expect(tr('Settings', french: true), 'Réglages');
     expect(tr('Settings', french: false), 'Settings');
-    expect(tr('Je pense, je pense que oui.', french: true),
-        'Je pense, je pense que oui.',);
+    expect(
+      tr('Je pense, je pense que oui.', french: true),
+      'Je pense, je pense que oui.',
+    );
   });
   testWidgets('transcript display explicitly bypasses interface translations',
       (tester) async {
     // A spoken word may itself be an interface label: it must remain intact.
-    await tester.pumpWidget(const Directionality(
+    await tester.pumpWidget(
+      const Directionality(
         textDirection: TextDirection.ltr,
-        child: MurmurText('Settings', translate: false),),);
+        child: MurmurText('Settings', translate: false),
+      ),
+    );
     expect(find.text('Settings'), findsOneWidget);
   });
   test(
@@ -65,8 +70,10 @@ void main() {
       await repository.loadCatalog(online: true);
       expect(ModelCatalog.tinyPacks, hasLength(1));
       expect(ModelCatalog.tinyPacks.single.languages, ['fr', 'de']);
-      expect(ModelCatalog.tinyPacks.single.downloadUri.path,
-          contains('/resolve/$revision/'),);
+      expect(
+        ModelCatalog.tinyPacks.single.downloadUri.path,
+        contains('/resolve/$revision/'),
+      );
       ModelCatalog.tinyPacks = [];
       await repository.loadCatalog();
       expect(ModelCatalog.tinyPacks.single.fileName, 'fr-de.tzf.gz');

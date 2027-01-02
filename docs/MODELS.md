@@ -6,6 +6,10 @@ On Android, the platform channel returns the private `filesDir/models` directory
 
 ```text
 models/
+├── tinyasr/
+│   ├── fr-de.tzf.gz
+│   ├── silero_vad.onnx.gz
+│   └── tinylid.bin.gz
 ├── whisper/
 │   ├── ggml-small.bin
 │   └── ggml-large-v3-turbo.bin
@@ -18,31 +22,34 @@ Every verified file has an adjacent `.sha256` sidecar. In-progress downloads end
 
 ## Built-in artifacts
 
-The multilingual Whisper Small and Large V3 Turbo files come from `ggerganov/whisper.cpp` on Hugging Face. The optional Gemma file comes from `litert-community/gemma-4-E4B-it-litert-lm`. `ModelCatalog.builtInModels` pins each download URL, exact byte count, and SHA-256 digest. The application streams downloads directly to private storage, verifies size, hashes the complete file, and only then performs an atomic rename to its runtime filename. See the [artifact table](../README.md#models) for sizes and checksums.
+TinyASR language packs, TinyLID and Silero VAD come from `TelegramMessenger/TinyASR` on Hugging Face. A bundled catalog supports first-run language choices; users can explicitly refresh it from the official repository. The multilingual Whisper Small and Large V3 Turbo files come from `ggerganov/whisper.cpp`. The optional Gemma file comes from `litert-community/gemma-4-E4B-it-litert-lm`. Catalog entries pin each download URL, exact byte count, and SHA-256 digest. The application streams downloads directly to private storage, verifies size, hashes the complete file, and only then performs an atomic rename to its runtime filename. See the [artifact table](../README.md#models) for sizes and checksums.
 
 Model weights are not part of the source tree or APK. Downloads require an explicit user action; changing a runtime preference does not download a model. Audio and transcripts never use the network.
 
 ## Runtime selection
 
-Only one verified Whisper model is required to start. Onboarding recommends multilingual Small (`ModelCatalog.whisperSmall`: `ggml-small.bin`, 487,601,967 bytes, approximately 488 MB). The **Speech model** preference controls both Playground and floating-bubble dictation:
+Onboarding recommends TinyASR, with the device language first. The user chooses a language to download; the selected pack is activated only after that pack and both companions are verified. TinyLID (`tinylid.bin.gz`) detects the language among those in the active pack, while Silero VAD (`silero_vad.onnx.gz`) detects speech and filters silence. Both files are shared across packs and downloaded only when missing. Auto-detect is enabled when selecting a pack; later manual language choices are preserved until another pack is selected.
+
+The downloaded-pack list allows explicit switching and deletion. Language detection never chooses another pack or downloads a language automatically. One complete TinyASR installation or one verified Whisper model is sufficient. The **Speech model** preference controls both Playground and floating-bubble dictation:
 
 | Preference | Selection |
 | --- | --- |
-| Auto | Verified Small first; otherwise verified Large V3 Turbo |
+| TinyASR pack | That exact verified pack plus Silero VAD and TinyLID |
+| Auto | Installed verified TinyASR pack first (device-language preference), otherwise Small, then Large V3 Turbo |
 | Fast | Small only; reports a missing-model error if unavailable |
 | Accurate | Large V3 Turbo only; reports a missing-model error if unavailable |
 
-Small favors speed and lower memory use; Turbo favors recognition accuracy. An existing verified Turbo installation remains usable in Auto without downloading Small. French is the default spoken language; choose another language or automatic detection explicitly when appropriate.
+Small favors speed and lower memory use; Turbo favors recognition accuracy. An existing verified Turbo installation remains usable in Auto without downloading Small. Spoken language defaults to Auto-detect; the interface locale does not force the transcription language. For TinyASR, languages outside the active pack require a different explicitly selected pack. The Auto model preference is an installed-file fallback, not language-based routing between packs.
 
 The separate **Cleaner backend** preference defaults to Auto, which performs deterministic local filler removal without Gemma. CPU/GPU cleaner modes use the optional 3.66 GB Gemma model. Whisper selection does not change cleaning rules.
 
 ## Import
 
-The picker accepts `.bin`, `.ggml`, `.gguf`, `.task`, and `.litertlm`. Imported files are copied into `models/custom` and hashed. Format acceptance is not a promise that every architecture can run in both built-in engines. The current pipeline selects only the canonical built-in files above; custom runtime selection is intentionally kept separate until architecture-specific metadata validation is implemented.
+The picker accepts `.bin`, `.ggml`, `.gguf`, `.task`, `.litertlm` and `.gz`. Recognized official TinyASR `.tzf.gz` packs and their companions are verified against the catalog and installed at their canonical paths. Other imports go into `models/custom` and are hashed. Format acceptance does not guarantee runtime compatibility: TinyASR GGUF files cannot run in the bundled TinyASR engine. Custom runtime selection remains separate from the built-in pipeline.
 
 ## Deletion
 
-Deletion removes the model, its digest sidecar, and any matching partial download. Built-in files can always be downloaded again. Android uninstallation removes the entire private directory.
+Deletion removes the model, its digest sidecar, and any matching partial download. TinyASR deletion also removes the pack metadata and expanded runtime file; shared companions remain available for other packs. Built-in files can always be downloaded again. Android uninstallation removes the entire private directory.
 
 ## In-place application updates
 

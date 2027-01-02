@@ -38,8 +38,7 @@ class ConfigurationBridge extends CleanVoiceBridge {
 }
 
 void main() {
-  test('migrates the old automatic default once and syncs native settings',
-      () async {
+  test('keeps automatic language detection as the initial default', () async {
     final preferences = MemoryPreferences();
     preferences.values.addAll({
       PreferenceKeys.preferredLanguage: 'Auto-detect',
@@ -49,8 +48,8 @@ void main() {
     final bridge = ConfigurationBridge();
     final settings = SettingsController(preferences, bridge);
     await settings.synchronizeNative();
-    expect(settings.state.language, 'French');
-    expect(bridge.selectedLanguage, 'French');
+    expect(settings.state.language, 'Auto-detect');
+    expect(bridge.selectedLanguage, 'Auto-detect');
     expect(bridge.vibration, isFalse);
     expect(bridge.insertion, isFalse);
     expect(bridge.selectedSpeechModel, 'Auto');
@@ -70,6 +69,39 @@ void main() {
     preferences.values[PreferenceKeys.preferredLanguage] = 'Spanish';
     final settings = SettingsController(preferences, ConfigurationBridge());
     expect(settings.state.language, 'Spanish');
+    settings.dispose();
+  });
+
+  test('migrates an old TinyASR choice to auto-detect in that same pack',
+      () async {
+    final preferences = MemoryPreferences();
+    preferences.values.addAll({
+      PreferenceKeys.speechModel: 'tinyasr:fr-de.tzf.gz:fr',
+      PreferenceKeys.preferredLanguage: 'French',
+    });
+    final bridge = ConfigurationBridge();
+    final settings = SettingsController(preferences, bridge);
+    await settings.synchronizeNative();
+    expect(settings.state.speechModel, 'tinyasr:fr-de.tzf.gz:auto');
+    expect(bridge.selectedSpeechModel, 'tinyasr:fr-de.tzf.gz:auto');
+    expect(bridge.selectedLanguage, 'Auto-detect');
+    await settings.setLanguage('German');
+    settings.dispose();
+    final restarted = SettingsController(preferences, bridge);
+    expect(restarted.state.language, 'German');
+    restarted.dispose();
+  });
+
+  test('choosing another TinyASR pack resets the spoken language to auto',
+      () async {
+    final preferences = MemoryPreferences();
+    preferences.values[PreferenceKeys.preferredLanguage] = 'French';
+    final bridge = ConfigurationBridge();
+    final settings = SettingsController(preferences, bridge);
+    await settings.setSpeechModel('tinyasr:en-es-it-pt.tzf.gz:en');
+    expect(settings.state.speechModel, 'tinyasr:en-es-it-pt.tzf.gz:auto');
+    expect(settings.state.language, 'Auto-detect');
+    expect(bridge.selectedLanguage, 'Auto-detect');
     settings.dispose();
   });
 }

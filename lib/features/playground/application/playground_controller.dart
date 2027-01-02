@@ -80,7 +80,7 @@ class PlaygroundController extends StateNotifier<PlaygroundState> {
   final String Function() _language;
   final String Function()? _speechModel;
   String _recordingSpeechModel = 'Auto';
-  String _recordingLanguage = 'French';
+  String _recordingLanguage = 'Auto-detect';
   Future<void>? _starting;
   StreamSubscription<NativeEvent>? _eventSubscription;
   Timer? _timer;

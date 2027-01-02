@@ -1,5 +1,6 @@
 import 'package:cleanvoice_ai/core/native/cleanvoice_bridge.dart';
 import 'package:cleanvoice_ai/core/storage/local_preferences.dart';
+import 'package:cleanvoice_ai/features/models/domain/model_definition.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -63,8 +64,9 @@ class SettingsController extends StateNotifier<SettingsState> {
               PreferenceKeys.inferenceBackend,
               'Auto',
             ),
-            speechModel:
-                _preferences.get<String>(PreferenceKeys.speechModel, 'Auto'),
+            speechModel: _normalizeSpeechModel(
+              _preferences.get<String>(PreferenceKeys.speechModel, 'Auto'),
+            ),
           ),
         );
 
@@ -73,6 +75,7 @@ class SettingsController extends StateNotifier<SettingsState> {
 
   Future<void> synchronizeNative() async {
     await _preferences.set(PreferenceKeys.preferredLanguage, state.language);
+    await _preferences.set(PreferenceKeys.speechModel, state.speechModel);
     await _preferences.set(PreferenceKeys.explicitSpeechLanguage, true);
     await _bridge.updateConfiguration(
       autoInsert: state.autoInsert,
@@ -89,15 +92,22 @@ class SettingsController extends StateNotifier<SettingsState> {
       PreferenceKeys.preferredLanguage,
       'Auto-detect',
     );
-    // Migrate the old automatic default for this French dictation workflow.
-    // Explicit choices, including later selection of Auto-detect, are kept.
-    return !preferences.get<bool>(
-              PreferenceKeys.explicitSpeechLanguage,
-              false,
-            ) &&
-            saved == 'Auto-detect'
-        ? 'French'
-        : saved;
+    final oldModel =
+        preferences.get<String>(PreferenceKeys.speechModel, 'Auto');
+    // Older TinyASR choices encoded the download language in the model key.
+    // Migrate that choice once to per-recording detection inside the same pack.
+    return oldModel != _normalizeSpeechModel(oldModel) ? 'Auto-detect' : saved;
+  }
+
+  static String _normalizeSpeechModel(String value) {
+    if (value == 'TinyASR') return ModelCatalog.tinyAsrFrench.tinyAsrPreference;
+    if (value.startsWith('tinyasr:')) {
+      final file = value.split(':').elementAtOrNull(1);
+      if (file != null && RegExp(r'^[a-zA-Z0-9-]+\.tzf\.gz$').hasMatch(file)) {
+        return 'tinyasr:$file:auto';
+      }
+    }
+    return value;
   }
 
   Future<void> setAutoInsert(bool value) async {
@@ -132,8 +142,20 @@ class SettingsController extends StateNotifier<SettingsState> {
   }
 
   Future<void> setSpeechModel(String value) async {
-    state = state.copyWith(speechModel: value);
-    await _preferences.set(PreferenceKeys.speechModel, value);
-    await _bridge.updateConfiguration(speechModel: value);
+    final model = _normalizeSpeechModel(value);
+    final tiny = model.startsWith('tinyasr:');
+    state = state.copyWith(
+      speechModel: model,
+      language: tiny ? 'Auto-detect' : state.language,
+    );
+    await _preferences.set(PreferenceKeys.speechModel, model);
+    if (tiny) {
+      await _preferences.set(PreferenceKeys.preferredLanguage, 'Auto-detect');
+      await _preferences.set(PreferenceKeys.explicitSpeechLanguage, true);
+    }
+    await _bridge.updateConfiguration(
+      speechModel: model,
+      language: tiny ? 'Auto-detect' : null,
+    );
   }
 }

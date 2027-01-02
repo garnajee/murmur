@@ -8,14 +8,13 @@ import org.json.JSONArray
 class TinyAsrEngine {
     @Synchronized
     fun transcribe(model: File, audio: FloatArray, language: String): String {
-        val vad = File(model.parentFile, "silero_vad.onnx.gz")
-        check(vad.isFile) { "Téléchargez aussi le VAD Silero dans Models." }
+        TinyAsrAssets.requireReady(checkNotNull(model.parentFile))
+        val vad = File(model.parentFile, TinyAsrAssets.VAD_FILE)
         System.loadLibrary("cleanvoice_tinyasr")
         val modelFile = unpack(model, 160L * 1024 * 1024)
         val vadFile = unpack(vad, 16L * 1024 * 1024)
-        val lid = File(model.parentFile, "tinylid.bin.gz")
-        if (language == "auto") check(lid.isFile) { "Download Auto-detect (TinyLID) in Models." }
-        val lidPath = if (lid.isFile) unpack(lid, 32L * 1024 * 1024).path else ""
+        val lid = File(model.parentFile, TinyAsrAssets.LID_FILE)
+        val lidPath = unpack(lid, 32L * 1024 * 1024).path
         val chunks = JSONArray(transcribeNative(modelFile.path, vadFile.path, lidPath, SpeechInput.prepare(audio), language))
         val text = StringBuilder()
         for (i in 0 until chunks.length()) {
